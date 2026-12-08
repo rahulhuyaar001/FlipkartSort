@@ -1,8 +1,311 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flipkart Label Sorter — Normal &amp; Large PDF Splitter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            fkBlue: '#2874F0',
+            fkBlueDark: '#1C5AC4',
+            fkYellow: '#FF9F00',
+            fkGreen: '#16A34A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6fa;
+      color: #0f172a;
+    }
+    .drop-active {
+      border-color: #2874F0 !important;
+      background-color: #eff6ff !important;
+    }
+    .thumb-canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    #printArea {
+      display: none;
+    }
+    @media print {
+      @page {
+        margin: 0;
+      }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #printArea {
+        display: block !important;
+      }
+      .print-page {
+        width: 100%;
+        page-break-after: always;
+        break-after: page;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-fkBlue text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="package-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Flipkart Label Sorter</h1>
+          <p class="text-xs text-slate-500 truncate">Normal &amp; Large PDF Splitter + SKU Sorter + Print</p>
+        </div>
+      </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="licenseBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full"></span>
+        <button id="openKeygenBtn" type="button" title="Admin Keygen &amp; License" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Keygen</span>
+        </button>
         <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-fkBlue bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">
-<!-- ... existing code ... -->
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Try Sample PDF</span>
+        </button>
+        <button id="clearBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Toast Banner -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-fkYellow shrink-0"></i>
+      <span id="toastText"></span>
+    </div>
+
+    <!-- Upload + Rules Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Dropzone -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide">1. Upload Cropped Label PDF(s)</h2>
+            <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">100% Browser Private</span>
+          </div>
+          <label id="dropZone" for="fileInput" class="border-2 border-dashed border-slate-300 rounded-xl p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer hover:border-fkBlue hover:bg-slate-50 transition">
+            <div class="w-12 h-12 rounded-full bg-blue-50 text-fkBlue flex items-center justify-center mb-3">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-800">Drop your cropped Flipkart label PDFs here</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Or click to select one or multiple <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.pdf</code> files</p>
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+          </label>
+        </div>
+
+        <!-- Uploaded Files Pills -->
+        <div id="fileListWrap" class="hidden mt-4 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-600">Loaded Files</span>
+            <label for="fileInput" class="text-xs font-medium text-fkBlue hover:underline cursor-pointer">+ Add more PDFs</label>
+          </div>
+          <div id="fileList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Detection Rules (Normal + Large) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide">2. Detection Rules</h2>
+            <button id="resetRulesBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-fkBlue cursor-pointer">Reset default</button>
+          </div>
+
+          <!-- Normal Keywords -->
+          <div>
+            <label for="normalKeywords" class="flex items-center justify-between text-xs font-semibold text-fkBlue mb-1">
+              <span>Normal Label Keywords</span>
+              <span class="text-[11px] font-normal text-slate-400">comma-separated</span>
+            </label>
+            <textarea id="normalKeywords" rows="2" class="w-full text-xs sm:text-sm rounded-xl border border-blue-200 bg-blue-50/20 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" placeholder="e.g. STD, NORMAL, A1, A2 (optional)"></textarea>
+          </div>
+
+          <!-- Large Keywords -->
+          <div>
+            <label for="largeKeywords" class="flex items-center justify-between text-xs font-semibold text-amber-700 mb-1">
+              <span>Large Label Keywords</span>
+              <span class="text-[11px] font-normal text-slate-400">comma-separated</span>
+            </label>
+            <textarea id="largeKeywords" rows="2" class="w-full text-xs sm:text-sm rounded-xl border border-amber-200 bg-amber-50/20 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fkYellow focus:border-fkYellow" placeholder="e.g. LARGE, EKART LARGE, B1, B2, ZON">LARGE, EKART LARGE, E-KART LARGE, LARGE SHIPMENT, HEAVY, BULKY</textarea>
+          </div>
+
+          <!-- Unmatched Fallback + Whole Word -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+            <div>
+              <label for="unmatchedFallback" class="block text-[11px] font-medium text-slate-600 mb-1">If neither matches:</label>
+              <select id="unmatchedFallback" class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-fkBlue">
+                <option value="normal">Put in Normal PDF</option>
+                <option value="large">Put in Large PDF</option>
+                <option value="unmatched">Keep Unmatched</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="wholeWordToggle" type="checkbox" checked class="rounded border-slate-300 text-fkBlue focus:ring-fkBlue" />
+                <span>Match whole words</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button id="reclassifyBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Apply Rules &amp; Re-Sort</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Processing Progress -->
+    <div id="progressWrap" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-700 mb-2">
+        <span id="progressLabel">Reading PDF pages...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-fkBlue transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Output Summary & Download / Print Cards -->
+    <section id="resultsSection" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Total & SKU Sort Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Cropped Labels</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="totalCount" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span id="unmatchedNote" class="text-xs text-slate-500">pages ready</span>
+            </div>
+            <div class="mt-3">
+              <label for="sortOrderSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">SKU Sorter (Order in PDF &amp; Print)</label>
+              <select id="sortOrderSelect" class="w-full text-xs font-medium rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-fkBlue">
+                <option value="original">Original PDF Order</option>
+                <option value="sku_asc">Sort by SKU (A → Z)</option>
+                <option value="sku_desc">Sort by SKU (Z → A)</option>
+              </select>
+            </div>
+          </div>
+          <button id="downloadBothBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition cursor-pointer">
+            <i data-lucide="files" class="w-4 h-4"></i>
+            <span>Download Both PDFs</span>
+          </button>
+        </div>
+
+        <!-- Normal PDF Card -->
+        <div class="bg-white rounded-2xl border-2 border-blue-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wide text-fkBlue">Normal Labels</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-fkBlue rounded-full">PDF 1</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="normalCount" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-500">labels</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="downloadNormalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-fkBlue hover:bg-fkBlueDark disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download</span>
+            </button>
+            <button id="printNormalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-blue-50 hover:bg-blue-100 text-fkBlue border border-blue-200 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Large PDF Card -->
+        <div class="bg-white rounded-2xl border-2 border-amber-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wide text-amber-700">Large Labels</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 rounded-full">PDF 2</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="largeCount" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-500">labels</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="downloadLargeBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-fkYellow hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download</span>
+            </button>
+            <button id="printLargeBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Label Preview & Manual Override -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Label Preview &amp; Quick Switch</h3>
+            <p class="text-xs text-slate-500">Click any label's badge to move it between Normal and Large before downloading or printing.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="tablist">
+            <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">All</button>
+            <button type="button" data-filter="normal" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Normal</button>
+            <button type="button" data-filter="large" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Large</button>
+            <button type="button" data-filter="unmatched" id="unmatchedTab" class="hidden filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Unmatched</button>
+          </div>
+        </div>
+
+        <div id="labelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
     <!-- Empty State Hint -->
     <section id="emptyHint" class="bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
       <p class="text-sm text-slate-600">
@@ -11,8 +314,8 @@
     </section>
   </main>
 
-  <!-- ECDSA P-256 Hardware-Locked License Activation Gate (Matches seller-admin-keygen.html) -->
-  <div id="licenseGate" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- License Activation Gate -->
+  <div id="licenseGate" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-fkBlue text-white flex items-center justify-center shrink-0">
@@ -20,239 +323,851 @@
         </div>
         <div>
           <h2 class="text-lg font-bold text-slate-900">Activate Flipkart Label Sorter</h2>
-          <p class="text-xs text-slate-500">1 Device = 1 Paid License Key (Anti-Share Protected)</p>
+          <p class="text-xs text-slate-500">Enter your license key to unlock sorting, PDF export &amp; printing.</p>
         </div>
-      </div>
-
-      <!-- Unique Hardware Device ID Box -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Your Device ID (Send to Seller)</span>
-          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Hardware Locked</span>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <code id="displayDeviceId" class="text-sm font-mono font-extrabold text-slate-900 tracking-wider select-all">DEV-LOADING...</code>
-          <button type="button" id="copyDeviceIdBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0">
-            Copy ID
-          </button>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Even if someone forwards this link/file, a key generated for this Device ID will <strong>not</strong> work on any other computer.
-        </p>
       </div>
 
       <div class="space-y-2">
-        <label for="licenseKeyInput" class="block text-xs font-semibold text-slate-700">Enter Signed License Key</label>
-        <input id="licenseKeyInput" type="text" autocomplete="off" placeholder="MSH2-YYYYMMDD-..." class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" />
+        <label for="licenseKeyInput" class="block text-xs font-semibold text-slate-700">License Key</label>
+        <input id="licenseKeyInput" type="text" autocomplete="off" placeholder="FK-XXXXXX-XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" />
         <p id="licenseError" class="hidden text-xs font-medium text-red-600"></p>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <button id="activateLicenseBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-fkBlue hover:bg-fkBlueDark text-white text-sm font-semibold rounded-xl transition cursor-pointer">
-          <i data-lucide="unlock" class="w-4 h-4"></i>
-          <span>Verify &amp; Unlock</span>
+      <button id="activateLicenseBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-fkBlue hover:bg-fkBlueDark text-white text-sm font-semibold rounded-xl transition cursor-pointer">
+        <i data-lucide="unlock" class="w-4 h-4"></i>
+        <span>Unlock Tool</span>
+      </button>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Need a key?</span>
+        <button id="gateKeygenBtn" type="button" class="font-semibold text-fkBlue hover:underline cursor-pointer">Admin Keygen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Keygen Modal -->
+  <div id="keygenModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Admin Keygen</h3>
+            <p class="text-[11px] text-slate-500">Generate &amp; manage license keys</p>
+          </div>
+        </div>
+        <button id="closeKeygenBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
-        <button id="freeDemoTrialBtn" type="button" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer" title="Test up to 15 labels in Free Demo">
-          Free Demo
-        </button>
+      </div>
+
+      <!-- PIN Step -->
+      <div id="keygenPinBox" class="space-y-3">
+        <div>
+          <label for="adminPinInput" class="block text-xs font-semibold text-slate-700 mb-1">Admin PIN</label>
+          <input id="adminPinInput" type="password" placeholder="Enter Admin PIN (default: 1234)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue" />
+          <p id="adminPinError" class="hidden text-xs text-red-600 mt-1">Incorrect Admin PIN.</p>
+        </div>
+        <button id="unlockKeygenBtn" type="button" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition cursor-pointer">Verify PIN</button>
+      </div>
+
+      <!-- Generator Step -->
+      <div id="keygenGenBox" class="hidden space-y-3">
+        <div>
+          <label for="keygenClientInput" class="block text-xs font-semibold text-slate-700 mb-1">Seller / Client Name (optional)</label>
+          <input id="keygenClientInput" type="text" placeholder="e.g. Ridhisidhi Enterprises" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue" />
+        </div>
+        <div>
+          <label for="keygenValiditySelect" class="block text-xs font-semibold text-slate-700 mb-1">Validity</label>
+          <select id="keygenValiditySelect" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-fkBlue">
+            <option value="7">7 Days Trial</option>
+            <option value="30" selected>30 Days (1 Month)</option>
+            <option value="90">90 Days (3 Months)</option>
+            <option value="365">365 Days (1 Year)</option>
+            <option value="LIFE">Lifetime</option>
+          </select>
+        </div>
+        <button id="generateKeyBtn" type="button" class="w-full py-2.5 bg-fkBlue hover:bg-fkBlueDark text-white text-sm font-semibold rounded-xl transition cursor-pointer">Generate License Key</button>
+
+        <div id="generatedKeyWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <code id="generatedKeyText" class="text-sm font-bold text-slate-900 font-mono select-all"></code>
+            <button id="copyKeyBtn" type="button" class="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 rounded-lg cursor-pointer">Copy</button>
+          </div>
+          <p id="generatedKeyMeta" class="text-[11px] text-slate-500"></p>
+          <button id="useGeneratedKeyBtn" type="button" class="w-full py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition cursor-pointer">Activate This Key Now</button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-[11px] text-slate-500">Test lock screen:</span>
+          <button id="deactivateLicenseBtn" type="button" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Remove Saved License</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Hidden Print Container -->
   <div id="printArea" aria-hidden="true"></div>
-<!-- ... existing code ... -->
+
+  <script>
+    (function () {
+      const DEFAULT_NORMAL_KEYWORDS = '';
+      const DEFAULT_LARGE_KEYWORDS = 'LARGE, EKART LARGE, E-KART LARGE, LARGE SHIPMENT, HEAVY, BULKY';
+      const DEFAULT_FALLBACK = 'normal';
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
       // State
       const state = {
         files: [], // { id, name, bytes: Uint8Array }
         pages: [], // { id, orderIndex, fileId, fileName, pageIndex, pageNumber, text, sku, category: 'normal'|'large'|'unmatched', matchedKeyword: string|null, thumbDataUrl: string|null }
         filter: 'all',
         sortOrder: 'original',
-        deviceId: '',
-        licenseMode: 'locked', // 'locked' | 'demo' | 'licensed'
       };
 
-      // PUBLIC VERIFICATION KEY ONLY (100% Safe on Public GitHub — Matches seller-admin-keygen.html)
-      // Replace with your Public Key from seller-admin-keygen.html
-      const SELLER_PUBLIC_KEY_JWK = {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"NV7VGWQOIfCjFxvUcm5xAMaYXKuIJMGvdGwqhjeEfec","y":"oF0RHkOVuiP4LnV4ZJW-7mHk6vJ1cyFx76bQd0CnD1Y"};
-// ... existing code ... -->
-      async function processPdfBytes(fileName, uint8Array) {
-        if (state.licenseMode === 'locked') {
-          showToast('Please activate your License Key or click Free Demo first.');
+      // Elements
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const fileListWrap = document.getElementById('fileListWrap');
+      const fileList = document.getElementById('fileList');
+      const normalKeywordsEl = document.getElementById('normalKeywords');
+      const largeKeywordsEl = document.getElementById('largeKeywords');
+      const unmatchedFallbackEl = document.getElementById('unmatchedFallback');
+      const wholeWordToggle = document.getElementById('wholeWordToggle');
+      const reclassifyBtn = document.getElementById('reclassifyBtn');
+      const resetRulesBtn = document.getElementById('resetRulesBtn');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressPct = document.getElementById('progressPct');
+      const progressBar = document.getElementById('progressBar');
+      const resultsSection = document.getElementById('resultsSection');
+      const emptyHint = document.getElementById('emptyHint');
+      const totalCountEl = document.getElementById('totalCount');
+      const unmatchedNoteEl = document.getElementById('unmatchedNote');
+      const normalCountEl = document.getElementById('normalCount');
+      const largeCountEl = document.getElementById('largeCount');
+      const sortOrderSelect = document.getElementById('sortOrderSelect');
+      const downloadNormalBtn = document.getElementById('downloadNormalBtn');
+      const printNormalBtn = document.getElementById('printNormalBtn');
+      const downloadLargeBtn = document.getElementById('downloadLargeBtn');
+      const printLargeBtn = document.getElementById('printLargeBtn');
+      const downloadBothBtn = document.getElementById('downloadBothBtn');
+      const labelsGrid = document.getElementById('labelsGrid');
+      const unmatchedTab = document.getElementById('unmatchedTab');
+      const clearBtn = document.getElementById('clearBtn');
+      const demoBtn = document.getElementById('demoBtn');
+      const printArea = document.getElementById('printArea');
+      const toastEl = document.getElementById('toast');
+      const toastTextEl = document.getElementById('toastText');
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastTextEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 3200);
+      }
+
+      // Load saved rules & sort preference
+      try {
+        const savedNormKw = localStorage.getItem('fk_normal_keywords');
+        const savedLargeKw = localStorage.getItem('fk_large_keywords');
+        const savedFallback = localStorage.getItem('fk_unmatched_fallback');
+        const savedWhole = localStorage.getItem('fk_whole_word');
+        const savedSort = localStorage.getItem('fk_sort_order');
+        if (savedNormKw !== null) normalKeywordsEl.value = savedNormKw;
+        if (savedLargeKw !== null) largeKeywordsEl.value = savedLargeKw;
+        if (savedFallback) unmatchedFallbackEl.value = savedFallback;
+        if (savedWhole !== null) wholeWordToggle.checked = savedWhole === 'true';
+        if (savedSort) {
+          state.sortOrder = savedSort;
+          sortOrderSelect.value = savedSort;
+        }
+      } catch (_) {}
+
+      function saveRules() {
+        try {
+          localStorage.setItem('fk_normal_keywords', normalKeywordsEl.value);
+          localStorage.setItem('fk_large_keywords', largeKeywordsEl.value);
+          localStorage.setItem('fk_unmatched_fallback', unmatchedFallbackEl.value);
+          localStorage.setItem('fk_whole_word', String(wholeWordToggle.checked));
+          localStorage.setItem('fk_sort_order', state.sortOrder);
+        } catch (_) {}
+      }
+
+      function parseKeywords(raw) {
+        return raw
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function findMatch(text, keywords, wholeWord) {
+        for (const kw of keywords) {
+          const escaped = escapeRegex(kw);
+          const pattern = wholeWord ? `\\b${escaped}\\b` : escaped;
+          const regex = new RegExp(pattern, 'i');
+          if (regex.test(text)) {
+            return kw;
+          }
+        }
+        return null;
+      }
+
+      function classifyText(text) {
+        const normalKeywords = parseKeywords(normalKeywordsEl.value);
+        const largeKeywords = parseKeywords(largeKeywordsEl.value);
+        const wholeWord = wholeWordToggle.checked;
+        const normalized = text || '';
+
+        const matchedNormal = findMatch(normalized, normalKeywords, wholeWord);
+        const matchedLarge = findMatch(normalized, largeKeywords, wholeWord);
+
+        if (matchedLarge && !matchedNormal) {
+          return { category: 'large', matchedKeyword: `Large: ${matchedLarge}` };
+        }
+        if (matchedNormal && !matchedLarge) {
+          return { category: 'normal', matchedKeyword: `Normal: ${matchedNormal}` };
+        }
+        if (matchedLarge && matchedNormal) {
+          return { category: 'large', matchedKeyword: `Large: ${matchedLarge}` };
+        }
+
+        const fallback = unmatchedFallbackEl.value || 'normal';
+        return { category: fallback, matchedKeyword: null };
+      }
+
+      // Extract Flipkart SKU from label text
+      // Handles Flipkart table: "SKU ID QTY 1 ironkadhai +iron frypan | Dozy Iron Cookware..."
+      // as well as "SKU: TSHIRT-BLK-M"
+      function extractSku(text) {
+        if (!text) return 'UNKNOWN';
+        const clean = text.replace(/\s+/g, ' ').trim();
+
+        // Pattern 1: Flipkart "SKU ID ... QTY" table section
+        const skuTableMatch = clean.match(/SKU\s*ID\s*(?:QTY)?\s*(?:\d+\s+)?(.+?)(?=\s*\||\s+FMPC|\s+FMP|\s+Not\s+for\s+resale|\s+Printed\s+at|$)/i);
+        if (skuTableMatch && skuTableMatch[1]) {
+          let candidate = skuTableMatch[1].trim();
+          // Strip leading "1 " or "QTY 1 " if still present
+          candidate = candidate.replace(/^(?:QTY\s*)?\d+\s+/i, '').trim();
+          if (candidate) return candidate.slice(0, 60);
+        }
+
+        // Pattern 2: Explicit "SKU:" prefix (sample or alternate labels)
+        const skuColonMatch = clean.match(/SKU\s*:\s*([^\s|]+(?:\s+[^\s|]+){0,3}?)(?=\s+QTY|\s+Sample|\s*$)/i);
+        if (skuColonMatch && skuColonMatch[1]) {
+          return skuColonMatch[1].trim().slice(0, 60);
+        }
+
+        return 'UNKNOWN';
+      }
+
+      function getSortedPages(pagesList) {
+        const copy = pagesList.slice();
+        if (state.sortOrder === 'sku_asc') {
+          copy.sort((a, b) => a.sku.localeCompare(b.sku, undefined, { sensitivity: 'base' }) || a.orderIndex - b.orderIndex);
+        } else if (state.sortOrder === 'sku_desc') {
+          copy.sort((a, b) => b.sku.localeCompare(a.sku, undefined, { sensitivity: 'base' }) || a.orderIndex - b.orderIndex);
+        } else {
+          copy.sort((a, b) => a.orderIndex - b.orderIndex);
+        }
+        return copy;
+      }
+
+      function setProgress(show, label, pct) {
+        if (!show) {
+          progressWrap.classList.add('hidden');
           return;
         }
+        progressWrap.classList.remove('hidden');
+        progressLabel.textContent = label;
+        const rounded = Math.min(100, Math.max(0, Math.round(pct)));
+        progressPct.textContent = `${rounded}%`;
+        progressBar.style.width = `${rounded}%`;
+      }
+
+      async function renderThumbDataUrl(pdfJsPage) {
+        const viewport = pdfJsPage.getViewport({ scale: 0.65 });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await pdfJsPage.render({ canvasContext: ctx, viewport }).promise;
+        return canvas.toDataURL('image/png');
+      }
+
+      async function processPdfBytes(fileName, uint8Array) {
         if (!window.pdfjsLib) {
           showToast('PDF reader failed to load. Please refresh.');
           return;
         }
+        const fileId = `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        state.files.push({ id: fileId, name: fileName, bytes: uint8Array });
 
         const loadingTask = window.pdfjsLib.getDocument({ data: uint8Array.slice() });
         const pdfDoc = await loadingTask.promise;
         const numPages = pdfDoc.numPages;
 
-        if (state.licenseMode === 'demo' && (state.pages.length + numPages) > 15) {
-          showToast(`Free Demo allows max 15 labels (PDF has ${numPages} pages). Activate License Key for unlimited labels.`);
+        for (let i = 1; i <= numPages; i++) {
+          setProgress(true, `Scanning ${fileName} (page ${i}/${numPages})...`, (i / numPages) * 100);
+          const page = await pdfDoc.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map((item) => item.str).join(' ');
+          const { category, matchedKeyword } = classifyText(pageText);
+          const sku = extractSku(pageText);
+          let thumbDataUrl = null;
+          try {
+            thumbDataUrl = await renderThumbDataUrl(page);
+          } catch (_) {}
+
+          state.pages.push({
+            id: `p_${fileId}_${i}`,
+            orderIndex: state.pages.length,
+            fileId,
+            fileName,
+            pageIndex: i - 1,
+            pageNumber: i,
+            text: pageText,
+            sku,
+            category,
+            matchedKeyword,
+            thumbDataUrl,
+          });
+        }
+        setProgress(false, '', 0);
+      }
+
+      async function handleFiles(fileListInput) {
+        const pdfFiles = Array.from(fileListInput).filter(
+          (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+        );
+        if (!pdfFiles.length) {
+          showToast('Please select PDF files only.');
+          return;
+        }
+        for (const file of pdfFiles) {
+          try {
+            const buf = await file.arrayBuffer();
+            await processPdfBytes(file.name, new Uint8Array(buf));
+          } catch (err) {
+            console.error(err);
+            showToast(`Could not read ${file.name}.`);
+          }
+        }
+        renderAll();
+        showToast(`Loaded ${pdfFiles.length} PDF file(s).`);
+      }
+
+      function reclassifyAll() {
+        saveRules();
+        if (!state.pages.length) {
+          showToast('Rules saved. Upload a PDF to sort.');
+          return;
+        }
+        for (const p of state.pages) {
+          const res = classifyText(p.text);
+          p.category = res.category;
+          p.matchedKeyword = res.matchedKeyword;
+        }
+        renderAll();
+        showToast('Re-sorted all labels with updated rules.');
+      }
+
+      function renderAll() {
+        const hasPages = state.pages.length > 0;
+        clearBtn.classList.toggle('hidden', !hasPages);
+        resultsSection.classList.toggle('hidden', !hasPages);
+        emptyHint.classList.toggle('hidden', hasPages);
+        fileListWrap.classList.toggle('hidden', state.files.length === 0);
+
+        // Render file pills
+        fileList.innerHTML = '';
+        state.files.forEach((f) => {
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700';
+          pill.textContent = f.name;
+          fileList.appendChild(pill);
+        });
+
+        // Counts
+        const normalPages = state.pages.filter((p) => p.category === 'normal');
+        const largePages = state.pages.filter((p) => p.category === 'large');
+        const unmatchedPages = state.pages.filter((p) => p.category === 'unmatched');
+
+        totalCountEl.textContent = String(state.pages.length);
+        normalCountEl.textContent = String(normalPages.length);
+        largeCountEl.textContent = String(largePages.length);
+
+        unmatchedNoteEl.textContent = unmatchedPages.length
+          ? `${unmatchedPages.length} unmatched`
+          : 'pages ready';
+
+        unmatchedTab.classList.toggle('hidden', unmatchedPages.length === 0);
+        if (state.filter === 'unmatched' && unmatchedPages.length === 0) {
+          state.filter = 'all';
+        }
+
+        downloadNormalBtn.disabled = normalPages.length === 0;
+        printNormalBtn.disabled = normalPages.length === 0;
+        downloadLargeBtn.disabled = largePages.length === 0;
+        printLargeBtn.disabled = largePages.length === 0;
+        downloadBothBtn.disabled = normalPages.length === 0 && largePages.length === 0;
+
+        // Filter tabs UI
+        document.querySelectorAll('.filter-tab').forEach((btn) => {
+          const active = btn.dataset.filter === state.filter;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('text-slate-900', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+
+        // Render grid using current sort order
+        const sortedAll = getSortedPages(state.pages);
+        const filtered = sortedAll.filter((p) =>
+          state.filter === 'all' ? true : p.category === state.filter
+        );
+        labelsGrid.innerHTML = '';
+
+        if (!filtered.length && hasPages) {
+          const emptyMsg = document.createElement('div');
+          emptyMsg.className = 'col-span-full py-10 text-center text-sm text-slate-500';
+          emptyMsg.textContent = `No ${state.filter} labels in this batch.`;
+          labelsGrid.appendChild(emptyMsg);
+        } else {
+          filtered.forEach((p) => {
+            const isLarge = p.category === 'large';
+            const isUnmatched = p.category === 'unmatched';
+            const cardBorder = isLarge
+              ? 'border-amber-200 bg-amber-50/30'
+              : isUnmatched
+              ? 'border-slate-300 bg-slate-50'
+              : 'border-blue-200 bg-blue-50/30';
+
+            const card = document.createElement('div');
+            card.className = `rounded-xl border ${cardBorder} p-3 flex flex-col justify-between gap-2.5`;
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-2';
+
+            const meta = document.createElement('div');
+            meta.className = 'min-w-0';
+            meta.innerHTML = `<p class="text-xs font-semibold text-slate-800 truncate" title="${p.fileName}">${p.fileName}</p>
+              <p class="text-[11px] text-slate-500 truncate">Page ${p.pageNumber}${p.matchedKeyword ? ` • ${p.matchedKeyword}` : ''}</p>`;
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide cursor-pointer transition ${
+              isLarge
+                ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                : isUnmatched
+                ? 'bg-slate-600 text-white hover:bg-slate-700'
+                : 'bg-fkBlue text-white hover:bg-fkBlueDark'
+            }`;
+            toggleBtn.textContent = isLarge ? 'Large ⇄' : isUnmatched ? 'Unmatched ⇄' : 'Normal ⇄';
+            toggleBtn.title = 'Click to switch between Normal and Large';
+            toggleBtn.addEventListener('click', () => {
+              p.category = isLarge ? 'normal' : 'large';
+              p.matchedKeyword = 'Manual';
+              renderAll();
+            });
+
+            topRow.appendChild(meta);
+            topRow.appendChild(toggleBtn);
+            card.appendChild(topRow);
+
+            // SKU pill
+            const skuBar = document.createElement('div');
+            skuBar.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700 truncate';
+            skuBar.title = p.sku;
+            skuBar.innerHTML = `<span class="font-semibold text-slate-400 mr-1">SKU:</span><span class="font-semibold text-slate-800">${p.sku}</span>`;
+            card.appendChild(skuBar);
+
+            const thumbWrap = document.createElement('div');
+            thumbWrap.className = 'bg-white border border-slate-200 rounded-lg overflow-hidden flex items-center justify-center min-h-[140px]';
+            if (p.thumbDataUrl) {
+              const img = document.createElement('img');
+              img.src = p.thumbDataUrl;
+              img.alt = `Label page ${p.pageNumber}`;
+              img.className = 'thumb-canvas';
+              thumbWrap.appendChild(img);
+            } else {
+              thumbWrap.innerHTML = '<span class="text-xs text-slate-400">Preview unavailable</span>';
+            }
+            card.appendChild(thumbWrap);
+
+            labelsGrid.appendChild(card);
+          });
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function buildCategoryPdf(category) {
+        const targetPages = getSortedPages(state.pages.filter((p) => p.category === category));
+        if (!targetPages.length) return null;
+
+        const outDoc = await window.PDFLib.PDFDocument.create();
+        const loadedSourceDocs = new Map();
+
+        for (const p of targetPages) {
+          let srcDoc = loadedSourceDocs.get(p.fileId);
+          if (!srcDoc) {
+            const fileObj = state.files.find((f) => f.id === p.fileId);
+            srcDoc = await window.PDFLib.PDFDocument.load(fileObj.bytes);
+            loadedSourceDocs.set(p.fileId, srcDoc);
+          }
+          const [copiedPage] = await outDoc.copyPages(srcDoc, [p.pageIndex]);
+          outDoc.addPage(copiedPage);
+        }
+
+        return await outDoc.save();
+      }
+
+      function triggerDownload(bytes, filename) {
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function downloadCategory(category) {
+        if (!window.PDFLib) {
+          showToast('PDF builder library is still loading.');
+          return;
+        }
+        const bytes = await buildCategoryPdf(category);
+        if (!bytes) {
+          showToast(`No ${category} labels to download.`);
+          return;
+        }
+        const filename =
+          category === 'normal' ? 'Flipkart_Normal_Labels.pdf' : 'Flipkart_Large_Labels.pdf';
+        triggerDownload(bytes, filename);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      async function printCategory(category) {
+        if (!window.pdfjsLib) {
+          showToast('PDF reader is still loading.');
+          return;
+        }
+        const targetPages = getSortedPages(state.pages.filter((p) => p.category === category));
+        if (!targetPages.length) {
+          showToast(`No ${category} labels to print.`);
           return;
         }
 
-        const fileId = `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        state.files.push({ id: fileId, name: fileName, bytes: uint8Array });
+        setProgress(true, `Preparing ${targetPages.length} ${category} labels for print...`, 10);
+        printArea.innerHTML = '';
 
-        for (let i = 1; i <= numPages; i++) {
-// ... existing code ... -->
+        const loadedJsDocs = new Map();
+        try {
+          for (let idx = 0; idx < targetPages.length; idx++) {
+            const p = targetPages[idx];
+            setProgress(
+              true,
+              `Rendering print page ${idx + 1}/${targetPages.length}...`,
+              ((idx + 1) / targetPages.length) * 100
+            );
+            let jsDoc = loadedJsDocs.get(p.fileId);
+            if (!jsDoc) {
+              const fileObj = state.files.find((f) => f.id === p.fileId);
+              jsDoc = await window.pdfjsLib.getDocument({ data: fileObj.bytes.slice() }).promise;
+              loadedJsDocs.set(p.fileId, jsDoc);
+            }
+            const page = await jsDoc.getPage(p.pageNumber);
+            const viewport = page.getViewport({ scale: 2.5 });
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'print-page';
+            const img = document.createElement('img');
+            img.src = canvas.toDataURL('image/png');
+            wrap.appendChild(img);
+            printArea.appendChild(wrap);
+          }
+          setProgress(false, '', 0);
+          setTimeout(() => {
+            window.print();
+          }, 120);
+        } catch (err) {
+          console.error(err);
+          setProgress(false, '', 0);
+          showToast('Could not prepare print preview.');
+        }
+      }
+
+      async function generateSamplePdf() {
+        if (!window.PDFLib) {
+          showToast('PDF library still loading...');
+          return;
+        }
+        const doc = await window.PDFLib.PDFDocument.create();
+        const fontBold = await doc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
+        const fontReg = await doc.embedFont(window.PDFLib.StandardFonts.Helvetica);
+
+        const samples = [
+          { courier: 'EKART', awb: 'FMPC1002938471', sku: 'tshirt-black-m | Cotton T-Shirt', qty: '1', note: 'STD SURFACE' },
+          { courier: 'EKART LARGE', awb: 'FMPL9981200451', sku: 'chair-office-01 | Ergonomic Chair', qty: '1', note: 'LARGE SHIPMENT' },
+          { courier: 'EKART', awb: 'FMPC1002938472', sku: 'ironkadhai +iron frypan | Dozy Cookware', qty: '1', note: 'PREPAID' },
+          { courier: 'EKART LARGE', awb: 'FMPL9981200452', sku: 'table-study-oak | Study Desk', qty: '1', note: 'HEAVY / BULKY' },
+        ];
+
+        for (const s of samples) {
+          const page = doc.addPage([288, 432]);
+          page.drawRectangle({ x: 12, y: 12, width: 264, height: 408, borderWidth: 1.5, borderColor: window.PDFLib.rgb(0.1, 0.1, 0.1) });
+          page.drawText('Flipkart', { x: 24, y: 392, size: 16, font: fontBold });
+          page.drawText(s.courier, { x: 24, y: 368, size: 11, font: fontBold });
+          page.drawText(`AWB: ${s.awb}`, { x: 24, y: 342, size: 10, font: fontReg });
+          page.drawText(`Type: ${s.note}`, { x: 24, y: 318, size: 11, font: fontBold });
+          page.drawLine({ start: { x: 12, y: 295 }, end: { x: 276, y: 295 }, thickness: 1 });
+          page.drawText('SKU ID', { x: 24, y: 275, size: 9, font: fontBold });
+          page.drawText('QTY', { x: 245, y: 275, size: 9, font: fontBold });
+          page.drawText(`1 ${s.sku}`, { x: 24, y: 255, size: 8.5, font: fontReg });
+          page.drawText(s.qty, { x: 250, y: 255, size: 9, font: fontReg });
+          page.drawText('Not for resale.', { x: 24, y: 36, size: 9, font: fontBold });
+        }
+
+        const bytes = await doc.save();
+        await processPdfBytes('Sample_Flipkart_Cropped_Labels.pdf', bytes);
+        renderAll();
+        showToast('Sample batch loaded (2 Normal, 2 Large).');
+      }
+
+      // Event Listeners
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          handleFiles(e.target.files);
+          fileInput.value = '';
+        }
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drop-active');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drop-active');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-active');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      reclassifyBtn.addEventListener('click', reclassifyAll);
+
+      resetRulesBtn.addEventListener('click', () => {
+        normalKeywordsEl.value = DEFAULT_NORMAL_KEYWORDS;
+        largeKeywordsEl.value = DEFAULT_LARGE_KEYWORDS;
+        unmatchedFallbackEl.value = DEFAULT_FALLBACK;
+        wholeWordToggle.checked = true;
+        reclassifyAll();
+      });
+
+      sortOrderSelect.addEventListener('change', () => {
+        state.sortOrder = sortOrderSelect.value;
+        saveRules();
+        renderAll();
+        showToast(
+          state.sortOrder === 'original'
+            ? 'Using original PDF order.'
+            : 'Sorted labels by SKU.'
+        );
+      });
+
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderAll();
+        });
+      });
+
+      downloadNormalBtn.addEventListener('click', () => downloadCategory('normal'));
+      printNormalBtn.addEventListener('click', () => printCategory('normal'));
+      downloadLargeBtn.addEventListener('click', () => downloadCategory('large'));
+      printLargeBtn.addEventListener('click', () => printCategory('large'));
+      downloadBothBtn.addEventListener('click', async () => {
+        await downloadCategory('normal');
+        setTimeout(() => {
+          downloadCategory('large');
+        }, 450);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.files = [];
+        state.pages = [];
+        state.filter = 'all';
+        printArea.innerHTML = '';
+        renderAll();
+        showToast('Cleared all uploaded labels.');
+      });
+
       demoBtn.addEventListener('click', generateSamplePdf);
 
-      // --- ECDSA P-256 Public-Key License Gate (Compatible with seller-admin-keygen.html) ---
+      // --- License & Admin Keygen ---
+      const ADMIN_PIN = '1234';
+      const LICENSE_SALT = 'FK_SBA_2026_KEYGEN_SALT';
       const licenseGate = document.getElementById('licenseGate');
-      const displayDeviceId = document.getElementById('displayDeviceId');
-      const copyDeviceIdBtn = document.getElementById('copyDeviceIdBtn');
       const licenseKeyInput = document.getElementById('licenseKeyInput');
       const licenseError = document.getElementById('licenseError');
       const activateLicenseBtn = document.getElementById('activateLicenseBtn');
-      const freeDemoTrialBtn = document.getElementById('freeDemoTrialBtn');
       const licenseBadge = document.getElementById('licenseBadge');
+      const openKeygenBtn = document.getElementById('openKeygenBtn');
+      const gateKeygenBtn = document.getElementById('gateKeygenBtn');
+      const keygenModal = document.getElementById('keygenModal');
+      const closeKeygenBtn = document.getElementById('closeKeygenBtn');
+      const keygenPinBox = document.getElementById('keygenPinBox');
+      const adminPinInput = document.getElementById('adminPinInput');
+      const adminPinError = document.getElementById('adminPinError');
+      const unlockKeygenBtn = document.getElementById('unlockKeygenBtn');
+      const keygenGenBox = document.getElementById('keygenGenBox');
+      const keygenClientInput = document.getElementById('keygenClientInput');
+      const keygenValiditySelect = document.getElementById('keygenValiditySelect');
+      const generateKeyBtn = document.getElementById('generateKeyBtn');
+      const generatedKeyWrap = document.getElementById('generatedKeyWrap');
+      const generatedKeyText = document.getElementById('generatedKeyText');
+      const generatedKeyMeta = document.getElementById('generatedKeyMeta');
+      const copyKeyBtn = document.getElementById('copyKeyBtn');
+      const useGeneratedKeyBtn = document.getElementById('useGeneratedKeyBtn');
+      const deactivateLicenseBtn = document.getElementById('deactivateLicenseBtn');
 
-      async function sha256Hex(message) {
-        const msgBuffer = new TextEncoder().encode(message);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-      }
-
-      function b64UrlToBuf(b64url) {
-        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-        const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-        const bin = atob(b64 + pad);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes.buffer;
-      }
-
-      async function computeDeviceId() {
-        const fingerprintParts = [
-          navigator.userAgent || '',
-          navigator.language || '',
-          navigator.platform || '',
-          String(navigator.hardwareConcurrency || ''),
-          `${screen.width}x${screen.height}x${screen.colorDepth}`,
-          Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-        ].join('|');
-
-        const fullHash = await sha256Hex(fingerprintParts);
-        return `DEV-${fullHash.slice(0, 4)}-${fullHash.slice(4, 8)}`;
-      }
-
-      async function validateEcdsaLicenseKey(rawKey, deviceId) {
-        const trimmed = (rawKey || '').trim();
-        const parts = trimmed.split('-');
-        if (parts.length < 3 || parts[0].toUpperCase() !== 'MSH2') {
-          return { valid: false, reason: 'Invalid key format. Expected MSH2-YYYYMMDD-...' };
+      function signPayload(payload) {
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        const full = `${payload}|${LICENSE_SALT}`;
+        for (let i = 0; i < full.length; i++) {
+          const ch = full.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
         }
-
-        const expiryStr = parts[1];
-        if (!/^\d{8}$/.test(expiryStr)) {
-          return { valid: false, reason: 'Invalid expiry date inside License Key.' };
-        }
-
-        const sigB64Url = parts.slice(2).join('-');
-        const payload = `${deviceId.trim().toUpperCase()}|${expiryStr}`;
-
-        try {
-          const publicKey = await crypto.subtle.importKey(
-            'jwk',
-            SELLER_PUBLIC_KEY_JWK,
-            { name: 'ECDSA', namedCurve: 'P-256' },
-            false,
-            ['verify']
-          );
-
-          const sigBuf = b64UrlToBuf(sigB64Url);
-          const isSignatureValid = await crypto.subtle.verify(
-            { name: 'ECDSA', hash: { name: 'SHA-256' } },
-            publicKey,
-            sigBuf,
-            new TextEncoder().encode(payload)
-          );
-
-          if (!isSignatureValid) {
-            return {
-              valid: false,
-              reason: 'Invalid License Key or this key belongs to a different Device ID.',
-            };
-          }
-
-          const yyyy = Number(expiryStr.slice(0, 4));
-          const mm = Number(expiryStr.slice(4, 6)) - 1;
-          const dd = Number(expiryStr.slice(6, 8));
-          const expiryDate = new Date(yyyy, mm, dd, 23, 59, 59);
-          if (new Date() > expiryDate) {
-            return {
-              valid: false,
-              reason: `License expired on ${expiryStr.slice(6, 8)}/${expiryStr.slice(4, 6)}/${expiryStr.slice(0, 4)}. Please renew.`,
-            };
-          }
-
-          return {
-            valid: true,
-            label: `Active till ${expiryStr.slice(6, 8)}/${expiryStr.slice(4, 6)}/${expiryStr.slice(0, 4)}`,
-          };
-        } catch (_) {
-          return { valid: false, reason: 'Unable to verify cryptographic signature.' };
-        }
+        const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+        const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+        return `${part1}${part2}`;
       }
 
-      async function initLicenseSystem() {
-        state.deviceId = await computeDeviceId();
-        displayDeviceId.textContent = state.deviceId;
+      function generateLicenseKey(validity) {
+        const nonce = Math.random().toString(36).toUpperCase().slice(2, 5).padEnd(3, 'X');
+        let expCode = 'LIFE';
+        if (validity !== 'LIFE') {
+          const days = parseInt(validity, 10) || 30;
+          const expDate = new Date();
+          expDate.setDate(expDate.getDate() + days);
+          const y = expDate.getFullYear();
+          const m = String(expDate.getMonth() + 1).padStart(2, '0');
+          const d = String(expDate.getDate()).padStart(2, '0');
+          const yyyymmdd = parseInt(`${y}${m}${d}`, 10);
+          expCode = yyyymmdd.toString(36).toUpperCase();
+        }
+        const payload = `${expCode}-${nonce}`;
+        const sig = signPayload(payload);
+        return `FK-${payload}-${sig}`;
+      }
 
+      function validateLicenseKey(rawKey) {
+        const key = (rawKey || '').trim().toUpperCase();
+        const parts = key.split('-');
+        if (parts.length !== 4 || parts[0] !== 'FK') {
+          return { valid: false, reason: 'Invalid key format.' };
+        }
+        const [, expCode, nonce, sig] = parts;
+        const expectedSig = signPayload(`${expCode}-${nonce}`);
+        if (sig !== expectedSig) {
+          return { valid: false, reason: 'Invalid license key.' };
+        }
+        if (expCode === 'LIFE') {
+          return { valid: true, label: 'Lifetime' };
+        }
+        const yyyymmdd = parseInt(expCode, 36);
+        if (Number.isNaN(yyyymmdd)) {
+          return { valid: false, reason: 'Corrupted expiry code.' };
+        }
+        const s = String(yyyymmdd);
+        if (s.length !== 8) {
+          return { valid: false, reason: 'Invalid expiry date.' };
+        }
+        const expDate = new Date(
+          Number(s.slice(0, 4)),
+          Number(s.slice(4, 6)) - 1,
+          Number(s.slice(6, 8)),
+          23,
+          59,
+          59
+        );
+        if (new Date() > expDate) {
+          return { valid: false, reason: 'License key has expired.' };
+        }
+        return {
+          valid: true,
+          label: `Valid till ${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`,
+        };
+      }
+
+      function applyLicenseState() {
         let savedKey = '';
         try {
-          savedKey = localStorage.getItem('fk_ecdsa_license_key') || '';
+          savedKey = localStorage.getItem('fk_license_key') || '';
         } catch (_) {}
 
-        if (savedKey) {
-          const check = await validateEcdsaLicenseKey(savedKey, state.deviceId);
-          if (check.valid) {
-            state.licenseMode = 'licensed';
-            licenseGate.classList.add('hidden');
-            licenseBadge.textContent = check.label;
-            licenseBadge.classList.remove('hidden');
-            return;
-          }
+        const check = validateLicenseKey(savedKey);
+        if (check.valid) {
+          licenseGate.classList.add('hidden');
+          licenseBadge.textContent = check.label;
+          licenseBadge.classList.remove('hidden');
+        } else {
+          licenseGate.classList.remove('hidden');
+          licenseBadge.classList.add('hidden');
         }
-
-        licenseGate.classList.remove('hidden');
-        licenseBadge.classList.add('hidden');
       }
 
-      copyDeviceIdBtn.addEventListener('click', () => {
-        const ta = document.createElement('textarea');
-        ta.value = state.deviceId;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        copyDeviceIdBtn.textContent = 'Copied!';
-        setTimeout(() => {
-          copyDeviceIdBtn.textContent = 'Copy ID';
-        }, 1500);
-      });
+      function openKeygenModal() {
+        adminPinInput.value = '';
+        adminPinError.classList.add('hidden');
+        keygenPinBox.classList.remove('hidden');
+        keygenGenBox.classList.add('hidden');
+        keygenModal.classList.remove('hidden');
+        setTimeout(() => adminPinInput.focus(), 50);
+      }
 
-      activateLicenseBtn.addEventListener('click', async () => {
-        licenseError.classList.add('hidden');
-        const check = await validateEcdsaLicenseKey(licenseKeyInput.value, state.deviceId);
+      activateLicenseBtn.addEventListener('click', () => {
+        const check = validateLicenseKey(licenseKeyInput.value);
         if (!check.valid) {
           licenseError.textContent = check.reason;
           licenseError.classList.remove('hidden');
           return;
         }
-        state.licenseMode = 'licensed';
+        licenseError.classList.add('hidden');
         try {
-          localStorage.setItem('fk_ecdsa_license_key', licenseKeyInput.value.trim());
+          localStorage.setItem('fk_license_key', licenseKeyInput.value.trim().toUpperCase());
         } catch (_) {}
-        licenseGate.classList.add('hidden');
-        licenseBadge.textContent = check.label;
-        licenseBadge.classList.remove('hidden');
+        applyLicenseState();
         showToast(`Activated (${check.label})`);
       });
 
@@ -260,15 +1175,78 @@
         if (e.key === 'Enter') activateLicenseBtn.click();
       });
 
-      freeDemoTrialBtn.addEventListener('click', () => {
-        state.licenseMode = 'demo';
-        licenseGate.classList.add('hidden');
-        licenseBadge.textContent = 'Free Demo (Max 15 Labels)';
-        licenseBadge.classList.remove('hidden');
-        showToast('Free Demo enabled (up to 15 labels).');
+      openKeygenBtn.addEventListener('click', openKeygenModal);
+      gateKeygenBtn.addEventListener('click', openKeygenModal);
+      closeKeygenBtn.addEventListener('click', () => keygenModal.classList.add('hidden'));
+
+      unlockKeygenBtn.addEventListener('click', () => {
+        if (adminPinInput.value.trim() === ADMIN_PIN) {
+          adminPinError.classList.add('hidden');
+          keygenPinBox.classList.add('hidden');
+          keygenGenBox.classList.remove('hidden');
+        } else {
+          adminPinError.classList.remove('hidden');
+        }
       });
 
-      initLicenseSystem();
+      adminPinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') unlockKeygenBtn.click();
+      });
+
+      generateKeyBtn.addEventListener('click', () => {
+        const validity = keygenValiditySelect.value;
+        const key = generateLicenseKey(validity);
+        const client = keygenClientInput.value.trim();
+        generatedKeyText.textContent = key;
+        generatedKeyMeta.textContent = `${client ? client + ' • ' : ''}${
+          validity === 'LIFE' ? 'Lifetime License' : validity + ' Days Validity'
+        }`;
+        generatedKeyWrap.classList.remove('hidden');
+      });
+
+      copyKeyBtn.addEventListener('click', () => {
+        const txt = generatedKeyText.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('License key copied!'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('License key copied!');
+        }
+      });
+
+      useGeneratedKeyBtn.addEventListener('click', () => {
+        const key = generatedKeyText.textContent;
+        try {
+          localStorage.setItem('fk_license_key', key);
+        } catch (_) {}
+        keygenModal.classList.add('hidden');
+        applyLicenseState();
+        showToast('License activated!');
+      });
+
+      deactivateLicenseBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('fk_license_key');
+        } catch (_) {}
+        licenseKeyInput.value = '';
+        keygenModal.classList.add('hidden');
+        applyLicenseState();
+        showToast('Saved license removed.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') {
+          e.preventDefault();
+          openKeygenModal();
+        }
+      });
+
+      applyLicenseState();
 
       if (window.lucide) window.lucide.createIcons();
     })();
