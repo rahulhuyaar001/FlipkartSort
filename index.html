@@ -95,7 +95,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="licenseBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full"></span>
+        <button id="licenseBadge" type="button" title="Click to view License & Device ID" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 cursor-pointer"></button>
         <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-fkBlue bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>Try Sample PDF</span>
@@ -310,31 +310,47 @@
     </section>
   </main>
 
-  <!-- License Activation Gate -->
+  <!-- Device-Locked ECDSA License Activation Gate -->
   <div id="licenseGate" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-fkBlue text-white flex items-center justify-center shrink-0">
-          <i data-lucide="lock" class="w-5 h-5"></i>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-fkBlue text-white flex items-center justify-center shrink-0">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Activate Flipkart Label Sorter</h2>
+            <p class="text-xs text-slate-500">Device-locked license verification</p>
+          </div>
         </div>
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Activate Flipkart Label Sorter</h2>
-          <p class="text-xs text-slate-500">Enter your license key to unlock sorting, PDF export &amp; printing.</p>
-        </div>
+        <button id="closeLicenseModalBtn" type="button" class="hidden text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Close</button>
       </div>
 
+      <!-- Step 1: Copy Device ID -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">1. Your Device ID (Send to Seller)</span>
+          <button id="copyDeviceIdBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-fkBlue text-[11px] font-bold cursor-pointer">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>Copy ID</span>
+          </button>
+        </div>
+        <div id="deviceIdDisplay" class="font-mono text-base font-extrabold text-slate-900 tracking-wider select-all">DEV-0000-0000</div>
+      </div>
+
+      <!-- Step 2: Paste License Key -->
       <div class="space-y-2">
-        <label for="licenseKeyInput" class="block text-xs font-semibold text-slate-700">License Key</label>
-        <input id="licenseKeyInput" type="text" autocomplete="off" placeholder="FK-XXXXXX-XXX-XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" />
+        <label for="licenseKeyInput" class="block text-xs font-semibold text-slate-700">2. Paste License Key</label>
+        <textarea id="licenseKeyInput" rows="2" autocomplete="off" placeholder="FK2-20271231-..." class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue"></textarea>
         <p id="licenseError" class="hidden text-xs font-medium text-red-600"></p>
       </div>
 
       <button id="activateLicenseBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-fkBlue hover:bg-fkBlueDark text-white text-sm font-semibold rounded-xl transition cursor-pointer">
         <i data-lucide="unlock" class="w-4 h-4"></i>
-        <span>Unlock Tool</span>
+        <span>Verify &amp; Unlock Tool</span>
       </button>
 
-      <p class="text-center text-[11px] text-slate-400">Contact your administrator for a valid activation key.</p>
+      <p class="text-center text-[11px] text-slate-400">Copy your Device ID above and share it with the admin to receive your activation key.</p>
     </div>
   </div>
 
@@ -343,6 +359,12 @@
 
   <script>
     (function () {
+      // =========================================================================
+      // STEP 1 SETUP: Paste your Public Key JSON from the Private Keygen Tool here
+      // Example: const SELLER_PUBLIC_KEY_JWK = {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"z1uk39FBLV67RaUVM37qKswHJHhrpwVsw3DCXeluP1M","y":"GwH7inp2Dh4RJSl38GTU0EIr9cREhmyHtZlUODUaFsY"};
+      // =========================================================================
+      const SELLER_PUBLIC_KEY_JWK = null;
+
       const DEFAULT_NORMAL_KEYWORDS = '';
       const DEFAULT_LARGE_KEYWORDS = 'LARGE, EKART LARGE, E-KART LARGE, LARGE SHIPMENT, HEAVY, BULKY';
       const DEFAULT_FALLBACK = 'normal';
@@ -950,87 +972,166 @@
 
       demoBtn.addEventListener('click', generateSamplePdf);
 
-      // --- Offline License Verification Only ---
-      const LICENSE_SALT = 'FK_SBA_2026_KEYGEN_SALT';
+      // --- ECDSA P-256 Device-Locked License Verification ---
+      const DEVICE_ID_STORAGE = 'fk_device_id_v1';
+      const LICENSE_KEY_STORAGE = 'fk_ecdsa_license_key_v1';
+
       const licenseGate = document.getElementById('licenseGate');
+      const closeLicenseModalBtn = document.getElementById('closeLicenseModalBtn');
+      const deviceIdDisplay = document.getElementById('deviceIdDisplay');
+      const copyDeviceIdBtn = document.getElementById('copyDeviceIdBtn');
       const licenseKeyInput = document.getElementById('licenseKeyInput');
       const licenseError = document.getElementById('licenseError');
       const activateLicenseBtn = document.getElementById('activateLicenseBtn');
       const licenseBadge = document.getElementById('licenseBadge');
 
-      function signPayload(payload) {
-        let h1 = 0x811c9dc5;
-        let h2 = 0x9e3779b9;
-        const full = `${payload}|${LICENSE_SALT}`;
-        for (let i = 0; i < full.length; i++) {
-          const ch = full.charCodeAt(i);
-          h1 ^= ch;
-          h1 = Math.imul(h1, 0x01000193);
-          h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
+      let isToolUnlocked = false;
+
+      function getOrCreateDeviceId() {
+        let devId = '';
+        try {
+          devId = localStorage.getItem(DEVICE_ID_STORAGE) || '';
+        } catch (_) {}
+        if (!/^DEV-[A-F0-9]{4}-[A-F0-9]{4}$/.test(devId)) {
+          const arr = new Uint8Array(4);
+          crypto.getRandomValues(arr);
+          const hex = Array.from(arr)
+            .map((b) => b.toString(16).padStart(2, '0').toUpperCase())
+            .join('');
+          devId = `DEV-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+          try {
+            localStorage.setItem(DEVICE_ID_STORAGE, devId);
+          } catch (_) {}
         }
-        const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-        const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-        return `${part1}${part2}`;
+        return devId;
       }
 
-      function validateLicenseKey(rawKey) {
-        const key = (rawKey || '').trim().toUpperCase();
+      const CURRENT_DEVICE_ID = getOrCreateDeviceId();
+      deviceIdDisplay.textContent = CURRENT_DEVICE_ID;
+
+      copyDeviceIdBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(CURRENT_DEVICE_ID).catch(() => {});
+        const ta = document.createElement('textarea');
+        ta.value = CURRENT_DEVICE_ID;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        const span = copyDeviceIdBtn.querySelector('span');
+        if (span) {
+          span.textContent = 'Copied!';
+          setTimeout(() => {
+            span.textContent = 'Copy ID';
+          }, 1500);
+        }
+        showToast(`Device ID copied: ${CURRENT_DEVICE_ID}`);
+      });
+
+      function b64UrlToBuf(b64url) {
+        let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      async function validateLicenseKey(rawKey) {
+        if (!SELLER_PUBLIC_KEY_JWK) {
+          return {
+            valid: false,
+            reason: 'Public Key not set in code yet. Paste SELLER_PUBLIC_KEY_JWK from your Keygen tool.',
+          };
+        }
+
+        const key = (rawKey || '').trim();
         const parts = key.split('-');
-        if (parts.length !== 4 || parts[0] !== 'FK') {
-          return { valid: false, reason: 'Invalid key format.' };
+        if (parts.length < 3 || parts[0] !== 'FK2') {
+          return { valid: false, reason: 'Invalid key format (Expected FK2-YYYYMMDD-...).' };
         }
-        const [, expCode, nonce, sig] = parts;
-        const expectedSig = signPayload(`${expCode}-${nonce}`);
-        if (sig !== expectedSig) {
-          return { valid: false, reason: 'Invalid license key.' };
+
+        const yyyymmdd = parts[1];
+        const sigB64Url = parts.slice(2).join('-');
+        if (!/^\d{8}$/.test(yyyymmdd) || !sigB64Url) {
+          return { valid: false, reason: 'Corrupted license key structure.' };
         }
-        if (expCode === 'LIFE') {
-          return { valid: true, label: 'Lifetime' };
-        }
-        const yyyymmdd = parseInt(expCode, 36);
-        if (Number.isNaN(yyyymmdd)) {
-          return { valid: false, reason: 'Corrupted expiry code.' };
-        }
-        const s = String(yyyymmdd);
-        if (s.length !== 8) {
-          return { valid: false, reason: 'Invalid expiry date.' };
-        }
+
         const expDate = new Date(
-          Number(s.slice(0, 4)),
-          Number(s.slice(4, 6)) - 1,
-          Number(s.slice(6, 8)),
+          Number(yyyymmdd.slice(0, 4)),
+          Number(yyyymmdd.slice(4, 6)) - 1,
+          Number(yyyymmdd.slice(6, 8)),
           23,
           59,
           59
         );
-        if (new Date() > expDate) {
-          return { valid: false, reason: 'License key has expired.' };
+        if (Number.isNaN(expDate.getTime()) || new Date() > expDate) {
+          return { valid: false, reason: 'This license key has expired.' };
         }
-        return {
-          valid: true,
-          label: `Valid till ${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`,
-        };
+
+        try {
+          const publicKey = await crypto.subtle.importKey(
+            'jwk',
+            SELLER_PUBLIC_KEY_JWK,
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            false,
+            ['verify']
+          );
+          const payload = `${CURRENT_DEVICE_ID}|${yyyymmdd}`;
+          const sigBuf = b64UrlToBuf(sigB64Url);
+          const isVerified = await crypto.subtle.verify(
+            { name: 'ECDSA', hash: { name: 'SHA-256' } },
+            publicKey,
+            sigBuf,
+            new TextEncoder().encode(payload)
+          );
+
+          if (!isVerified) {
+            return { valid: false, reason: 'Key does not match this Device ID or is invalid.' };
+          }
+
+          return {
+            valid: true,
+            label: `Active • Till ${yyyymmdd.slice(6, 8)}/${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(0, 4)}`,
+          };
+        } catch (err) {
+          console.error(err);
+          return { valid: false, reason: 'Invalid cryptographic signature.' };
+        }
       }
 
-      function applyLicenseState() {
+      async function applyLicenseState() {
         let savedKey = '';
         try {
-          savedKey = localStorage.getItem('fk_license_key') || '';
+          savedKey = localStorage.getItem(LICENSE_KEY_STORAGE) || '';
         } catch (_) {}
 
-        const check = validateLicenseKey(savedKey);
+        const check = await validateLicenseKey(savedKey);
         if (check.valid) {
+          isToolUnlocked = true;
           licenseGate.classList.add('hidden');
+          closeLicenseModalBtn.classList.remove('hidden');
           licenseBadge.textContent = check.label;
           licenseBadge.classList.remove('hidden');
         } else {
+          isToolUnlocked = false;
           licenseGate.classList.remove('hidden');
+          closeLicenseModalBtn.classList.add('hidden');
           licenseBadge.classList.add('hidden');
         }
       }
 
-      activateLicenseBtn.addEventListener('click', () => {
-        const check = validateLicenseKey(licenseKeyInput.value);
+      licenseBadge.addEventListener('click', () => {
+        licenseError.classList.add('hidden');
+        licenseGate.classList.remove('hidden');
+      });
+
+      closeLicenseModalBtn.addEventListener('click', () => {
+        if (isToolUnlocked) licenseGate.classList.add('hidden');
+      });
+
+      activateLicenseBtn.addEventListener('click', async () => {
+        const raw = licenseKeyInput.value.trim();
+        const check = await validateLicenseKey(raw);
         if (!check.valid) {
           licenseError.textContent = check.reason;
           licenseError.classList.remove('hidden');
@@ -1038,14 +1139,17 @@
         }
         licenseError.classList.add('hidden');
         try {
-          localStorage.setItem('fk_license_key', licenseKeyInput.value.trim().toUpperCase());
+          localStorage.setItem(LICENSE_KEY_STORAGE, raw);
         } catch (_) {}
-        applyLicenseState();
-        showToast(`Activated (${check.label})`);
+        await applyLicenseState();
+        showToast(`Unlocked (${check.label})`);
       });
 
       licenseKeyInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') activateLicenseBtn.click();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          activateLicenseBtn.click();
+        }
       });
 
       applyLicenseState();
