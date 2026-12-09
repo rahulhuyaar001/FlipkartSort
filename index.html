@@ -96,10 +96,6 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="licenseBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full"></span>
-        <button id="openKeygenBtn" type="button" title="Admin Keygen &amp; License" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Keygen</span>
-        </button>
         <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-fkBlue bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>Try Sample PDF</span>
@@ -329,7 +325,7 @@
 
       <div class="space-y-2">
         <label for="licenseKeyInput" class="block text-xs font-semibold text-slate-700">License Key</label>
-        <input id="licenseKeyInput" type="text" autocomplete="off" placeholder="FK-XXXXXX-XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" />
+        <input id="licenseKeyInput" type="text" autocomplete="off" placeholder="FK-XXXXXX-XXX-XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue focus:border-fkBlue" />
         <p id="licenseError" class="hidden text-xs font-medium text-red-600"></p>
       </div>
 
@@ -338,73 +334,7 @@
         <span>Unlock Tool</span>
       </button>
 
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <span>Need a key?</span>
-        <button id="gateKeygenBtn" type="button" class="font-semibold text-fkBlue hover:underline cursor-pointer">Admin Keygen</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin Keygen Modal -->
-  <div id="keygenModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-            <i data-lucide="key-round" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Admin Keygen</h3>
-            <p class="text-[11px] text-slate-500">Generate &amp; manage license keys</p>
-          </div>
-        </div>
-        <button id="closeKeygenBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- PIN Step -->
-      <div id="keygenPinBox" class="space-y-3">
-        <div>
-          <label for="adminPinInput" class="block text-xs font-semibold text-slate-700 mb-1">Admin PIN</label>
-          <input id="adminPinInput" type="password" placeholder="Enter Admin PIN (default: 1234)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue" />
-          <p id="adminPinError" class="hidden text-xs text-red-600 mt-1">Incorrect Admin PIN.</p>
-        </div>
-        <button id="unlockKeygenBtn" type="button" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition cursor-pointer">Verify PIN</button>
-      </div>
-
-      <!-- Generator Step -->
-      <div id="keygenGenBox" class="hidden space-y-3">
-        <div>
-          <label for="keygenClientInput" class="block text-xs font-semibold text-slate-700 mb-1">Seller / Client Name (optional)</label>
-          <input id="keygenClientInput" type="text" placeholder="e.g. Ridhisidhi Enterprises" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-fkBlue" />
-        </div>
-        <div>
-          <label for="keygenValiditySelect" class="block text-xs font-semibold text-slate-700 mb-1">Validity</label>
-          <select id="keygenValiditySelect" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-fkBlue">
-            <option value="7">7 Days Trial</option>
-            <option value="30" selected>30 Days (1 Month)</option>
-            <option value="90">90 Days (3 Months)</option>
-            <option value="365">365 Days (1 Year)</option>
-            <option value="LIFE">Lifetime</option>
-          </select>
-        </div>
-        <button id="generateKeyBtn" type="button" class="w-full py-2.5 bg-fkBlue hover:bg-fkBlueDark text-white text-sm font-semibold rounded-xl transition cursor-pointer">Generate License Key</button>
-
-        <div id="generatedKeyWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <code id="generatedKeyText" class="text-sm font-bold text-slate-900 font-mono select-all"></code>
-            <button id="copyKeyBtn" type="button" class="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 rounded-lg cursor-pointer">Copy</button>
-          </div>
-          <p id="generatedKeyMeta" class="text-[11px] text-slate-500"></p>
-          <button id="useGeneratedKeyBtn" type="button" class="w-full py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition cursor-pointer">Activate This Key Now</button>
-        </div>
-
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-[11px] text-slate-500">Test lock screen:</span>
-          <button id="deactivateLicenseBtn" type="button" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Remove Saved License</button>
-        </div>
-      </div>
+      <p class="text-center text-[11px] text-slate-400">Contact your administrator for a valid activation key.</p>
     </div>
   </div>
 
@@ -424,8 +354,8 @@
 
       // State
       const state = {
-        files: [], // { id, name, bytes: Uint8Array }
-        pages: [], // { id, orderIndex, fileId, fileName, pageIndex, pageNumber, text, sku, category: 'normal'|'large'|'unmatched', matchedKeyword: string|null, thumbDataUrl: string|null }
+        files: [],
+        pages: [],
         filter: 'all',
         sortOrder: 'original',
       };
@@ -549,23 +479,17 @@
         return { category: fallback, matchedKeyword: null };
       }
 
-      // Extract Flipkart SKU from label text
-      // Handles Flipkart table: "SKU ID QTY 1 ironkadhai +iron frypan | Dozy Iron Cookware..."
-      // as well as "SKU: TSHIRT-BLK-M"
       function extractSku(text) {
         if (!text) return 'UNKNOWN';
         const clean = text.replace(/\s+/g, ' ').trim();
 
-        // Pattern 1: Flipkart "SKU ID ... QTY" table section
         const skuTableMatch = clean.match(/SKU\s*ID\s*(?:QTY)?\s*(?:\d+\s+)?(.+?)(?=\s*\||\s+FMPC|\s+FMP|\s+Not\s+for\s+resale|\s+Printed\s+at|$)/i);
         if (skuTableMatch && skuTableMatch[1]) {
           let candidate = skuTableMatch[1].trim();
-          // Strip leading "1 " or "QTY 1 " if still present
           candidate = candidate.replace(/^(?:QTY\s*)?\d+\s+/i, '').trim();
           if (candidate) return candidate.slice(0, 60);
         }
 
-        // Pattern 2: Explicit "SKU:" prefix (sample or alternate labels)
         const skuColonMatch = clean.match(/SKU\s*:\s*([^\s|]+(?:\s+[^\s|]+){0,3}?)(?=\s+QTY|\s+Sample|\s*$)/i);
         if (skuColonMatch && skuColonMatch[1]) {
           return skuColonMatch[1].trim().slice(0, 60);
@@ -692,7 +616,6 @@
         emptyHint.classList.toggle('hidden', hasPages);
         fileListWrap.classList.toggle('hidden', state.files.length === 0);
 
-        // Render file pills
         fileList.innerHTML = '';
         state.files.forEach((f) => {
           const pill = document.createElement('span');
@@ -701,7 +624,6 @@
           fileList.appendChild(pill);
         });
 
-        // Counts
         const normalPages = state.pages.filter((p) => p.category === 'normal');
         const largePages = state.pages.filter((p) => p.category === 'large');
         const unmatchedPages = state.pages.filter((p) => p.category === 'unmatched');
@@ -725,7 +647,6 @@
         printLargeBtn.disabled = largePages.length === 0;
         downloadBothBtn.disabled = normalPages.length === 0 && largePages.length === 0;
 
-        // Filter tabs UI
         document.querySelectorAll('.filter-tab').forEach((btn) => {
           const active = btn.dataset.filter === state.filter;
           btn.classList.toggle('bg-white', active);
@@ -734,7 +655,6 @@
           btn.classList.toggle('text-slate-600', !active);
         });
 
-        // Render grid using current sort order
         const sortedAll = getSortedPages(state.pages);
         const filtered = sortedAll.filter((p) =>
           state.filter === 'all' ? true : p.category === state.filter
@@ -788,7 +708,6 @@
             topRow.appendChild(toggleBtn);
             card.appendChild(topRow);
 
-            // SKU pill
             const skuBar = document.createElement('div');
             skuBar.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700 truncate';
             skuBar.title = p.sku;
@@ -1031,32 +950,13 @@
 
       demoBtn.addEventListener('click', generateSamplePdf);
 
-      // --- License & Admin Keygen ---
-      const ADMIN_PIN = '1234';
+      // --- Offline License Verification Only ---
       const LICENSE_SALT = 'FK_SBA_2026_KEYGEN_SALT';
       const licenseGate = document.getElementById('licenseGate');
       const licenseKeyInput = document.getElementById('licenseKeyInput');
       const licenseError = document.getElementById('licenseError');
       const activateLicenseBtn = document.getElementById('activateLicenseBtn');
       const licenseBadge = document.getElementById('licenseBadge');
-      const openKeygenBtn = document.getElementById('openKeygenBtn');
-      const gateKeygenBtn = document.getElementById('gateKeygenBtn');
-      const keygenModal = document.getElementById('keygenModal');
-      const closeKeygenBtn = document.getElementById('closeKeygenBtn');
-      const keygenPinBox = document.getElementById('keygenPinBox');
-      const adminPinInput = document.getElementById('adminPinInput');
-      const adminPinError = document.getElementById('adminPinError');
-      const unlockKeygenBtn = document.getElementById('unlockKeygenBtn');
-      const keygenGenBox = document.getElementById('keygenGenBox');
-      const keygenClientInput = document.getElementById('keygenClientInput');
-      const keygenValiditySelect = document.getElementById('keygenValiditySelect');
-      const generateKeyBtn = document.getElementById('generateKeyBtn');
-      const generatedKeyWrap = document.getElementById('generatedKeyWrap');
-      const generatedKeyText = document.getElementById('generatedKeyText');
-      const generatedKeyMeta = document.getElementById('generatedKeyMeta');
-      const copyKeyBtn = document.getElementById('copyKeyBtn');
-      const useGeneratedKeyBtn = document.getElementById('useGeneratedKeyBtn');
-      const deactivateLicenseBtn = document.getElementById('deactivateLicenseBtn');
 
       function signPayload(payload) {
         let h1 = 0x811c9dc5;
@@ -1071,24 +971,6 @@
         const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
         const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
         return `${part1}${part2}`;
-      }
-
-      function generateLicenseKey(validity) {
-        const nonce = Math.random().toString(36).toUpperCase().slice(2, 5).padEnd(3, 'X');
-        let expCode = 'LIFE';
-        if (validity !== 'LIFE') {
-          const days = parseInt(validity, 10) || 30;
-          const expDate = new Date();
-          expDate.setDate(expDate.getDate() + days);
-          const y = expDate.getFullYear();
-          const m = String(expDate.getMonth() + 1).padStart(2, '0');
-          const d = String(expDate.getDate()).padStart(2, '0');
-          const yyyymmdd = parseInt(`${y}${m}${d}`, 10);
-          expCode = yyyymmdd.toString(36).toUpperCase();
-        }
-        const payload = `${expCode}-${nonce}`;
-        const sig = signPayload(payload);
-        return `FK-${payload}-${sig}`;
       }
 
       function validateLicenseKey(rawKey) {
@@ -1147,15 +1029,6 @@
         }
       }
 
-      function openKeygenModal() {
-        adminPinInput.value = '';
-        adminPinError.classList.add('hidden');
-        keygenPinBox.classList.remove('hidden');
-        keygenGenBox.classList.add('hidden');
-        keygenModal.classList.remove('hidden');
-        setTimeout(() => adminPinInput.focus(), 50);
-      }
-
       activateLicenseBtn.addEventListener('click', () => {
         const check = validateLicenseKey(licenseKeyInput.value);
         if (!check.valid) {
@@ -1173,77 +1046,6 @@
 
       licenseKeyInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') activateLicenseBtn.click();
-      });
-
-      openKeygenBtn.addEventListener('click', openKeygenModal);
-      gateKeygenBtn.addEventListener('click', openKeygenModal);
-      closeKeygenBtn.addEventListener('click', () => keygenModal.classList.add('hidden'));
-
-      unlockKeygenBtn.addEventListener('click', () => {
-        if (adminPinInput.value.trim() === ADMIN_PIN) {
-          adminPinError.classList.add('hidden');
-          keygenPinBox.classList.add('hidden');
-          keygenGenBox.classList.remove('hidden');
-        } else {
-          adminPinError.classList.remove('hidden');
-        }
-      });
-
-      adminPinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') unlockKeygenBtn.click();
-      });
-
-      generateKeyBtn.addEventListener('click', () => {
-        const validity = keygenValiditySelect.value;
-        const key = generateLicenseKey(validity);
-        const client = keygenClientInput.value.trim();
-        generatedKeyText.textContent = key;
-        generatedKeyMeta.textContent = `${client ? client + ' • ' : ''}${
-          validity === 'LIFE' ? 'Lifetime License' : validity + ' Days Validity'
-        }`;
-        generatedKeyWrap.classList.remove('hidden');
-      });
-
-      copyKeyBtn.addEventListener('click', () => {
-        const txt = generatedKeyText.textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(() => showToast('License key copied!'));
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = txt;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('License key copied!');
-        }
-      });
-
-      useGeneratedKeyBtn.addEventListener('click', () => {
-        const key = generatedKeyText.textContent;
-        try {
-          localStorage.setItem('fk_license_key', key);
-        } catch (_) {}
-        keygenModal.classList.add('hidden');
-        applyLicenseState();
-        showToast('License activated!');
-      });
-
-      deactivateLicenseBtn.addEventListener('click', () => {
-        try {
-          localStorage.removeItem('fk_license_key');
-        } catch (_) {}
-        licenseKeyInput.value = '';
-        keygenModal.classList.add('hidden');
-        applyLicenseState();
-        showToast('Saved license removed.');
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') {
-          e.preventDefault();
-          openKeygenModal();
-        }
       });
 
       applyLicenseState();
