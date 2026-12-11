@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flipkart Label Sorter — Normal &amp; Large PDF Splitter</title>
+  <title>Flipkart Label Cropper &amp; Sorter — Normal &amp; Large PDF Splitter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -90,11 +90,16 @@
           <i data-lucide="package-check" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Flipkart Label Sorter</h1>
-          <p class="text-xs text-slate-500 truncate">Normal &amp; Large PDF Splitter + SKU Sorter + Print</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Flipkart Label Cropper &amp; Sorter</h1>
+          <p class="text-xs text-slate-500 truncate">Auto 4x6 Cropper + Normal &amp; Large Splitter + SKU Sorter + Barcode Verify</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button id="openScannerBtn" type="button" title="Scan AWB Barcode for Live Dispatch Tick" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
+          <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+          <span>Barcode Verify</span>
+          <span id="headerScanBadge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold bg-emerald-600 text-white rounded-full">0</span>
+        </button>
         <button id="licenseBadge" type="button" title="Click to view License & Device ID" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 cursor-pointer"></button>
         <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-fkBlue bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -118,25 +123,69 @@
 
     <!-- Upload + Rules Grid -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Dropzone -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+      <!-- Dropzone + Flipkart Cropper Controls -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide">1. Upload Cropped Label PDF(s)</h2>
+            <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide">1. Upload &amp; Crop Label PDF(s)</h2>
             <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">100% Browser Private</span>
           </div>
-          <label id="dropZone" for="fileInput" class="border-2 border-dashed border-slate-300 rounded-xl p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer hover:border-fkBlue hover:bg-slate-50 transition">
+
+          <!-- Flipkart Cropper Mode Bar -->
+          <div class="mb-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <i data-lucide="scissors" class="w-4 h-4 text-fkBlue"></i>
+                <span>Flipkart Auto-Cropper:</span>
+              </div>
+              <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-xs font-semibold">
+                <button type="button" data-crop-mode="thermal" class="crop-mode-btn px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer">
+                  Auto-Crop A4 → 4x6 Thermal
+                </button>
+                <button type="button" data-crop-mode="original" class="crop-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">
+                  Keep Original Size
+                </button>
+              </div>
+            </div>
+
+            <!-- Fine-Tune Crop Sliders (shown in thermal auto-crop mode) -->
+            <div id="cropFineTuneWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 border-t border-slate-200/70 text-[11px]">
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-0.5">
+                  <span>Label Height</span>
+                  <span id="cropHeightVal" class="text-fkBlue font-bold">48%</span>
+                </div>
+                <input id="cropHeightSlider" type="range" min="35" max="75" value="48" class="w-full accent-fkBlue cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-0.5">
+                  <span>Top Trim</span>
+                  <span id="cropTopVal" class="text-fkBlue font-bold">2%</span>
+                </div>
+                <input id="cropTopSlider" type="range" min="0" max="15" value="2" class="w-full accent-fkBlue cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-0.5">
+                  <span>Side Margin</span>
+                  <span id="cropSideVal" class="text-fkBlue font-bold">18%</span>
+                </div>
+                <input id="cropSideSlider" type="range" min="0" max="30" value="18" class="w-full accent-fkBlue cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <label id="dropZone" for="fileInput" class="border-2 border-dashed border-slate-300 rounded-xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-fkBlue hover:bg-slate-50 transition">
             <div class="w-12 h-12 rounded-full bg-blue-50 text-fkBlue flex items-center justify-center mb-3">
               <i data-lucide="upload-cloud" class="w-6 h-6"></i>
             </div>
-            <p class="text-sm sm:text-base font-semibold text-slate-800">Drop your cropped Flipkart label PDFs here</p>
+            <p class="text-sm sm:text-base font-semibold text-slate-800">Drop raw or cropped Flipkart label PDFs here</p>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Or click to select one or multiple <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.pdf</code> files</p>
             <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
           </label>
         </div>
 
         <!-- Uploaded Files Pills -->
-        <div id="fileListWrap" class="hidden mt-4 pt-4 border-t border-slate-100">
+        <div id="fileListWrap" class="hidden pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-600">Loaded Files</span>
             <label for="fileInput" class="text-xs font-medium text-fkBlue hover:underline cursor-pointer">+ Add more PDFs</label>
@@ -287,7 +336,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Label Preview &amp; Quick Switch</h3>
+            <h3 class="text-base font-bold text-slate-900">Cropped Label Preview &amp; Quick Switch</h3>
             <p class="text-xs text-slate-500">Click any label's badge to move it between Normal and Large before downloading or printing.</p>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="tablist">
@@ -305,10 +354,92 @@
     <!-- Empty State Hint -->
     <section id="emptyHint" class="bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
       <p class="text-sm text-slate-600">
-        Upload your cropped Flipkart shipping label PDF(s) above, or click <strong class="text-fkBlue">Try Sample PDF</strong> to test Normal &amp; Large splitting, SKU sorting, and direct printing.
+        Upload raw or cropped Flipkart shipping label PDF(s) above, or click <strong class="text-fkBlue">Try Sample PDF</strong> to test auto-cropping, Normal &amp; Large splitting, SKU sorting, and AWB barcode verification.
       </p>
     </section>
   </main>
+
+  <!-- Live Barcode / AWB Dispatch Verifier Modal -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-50/50 shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Live Flipkart Barcode / AWB Dispatch Verifier</h3>
+          <p class="text-xs text-slate-500">Scan packet AWB barcode — matching packet automatically ticks (✅) in the live list below</p>
+        </div>
+        <button id="closeScannerBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 sm:p-6 flex-1 overflow-y-auto space-y-4">
+        <!-- Input + Live Scan Status Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+          <div class="space-y-1.5 flex flex-col justify-center">
+            <label for="scannerInput" class="block text-xs font-bold text-slate-700">Scan Barcode or Type AWB No. &amp; Press Enter</label>
+            <input id="scannerInput" type="text" placeholder="e.g. FMPC1002938471 or FMPL9981200451" class="w-full px-4 py-3 rounded-xl border-2 border-fkBlue font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-fkBlue" />
+          </div>
+
+          <div id="scannerResultBox" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-center text-center space-y-1">
+            <p class="text-xs font-semibold text-slate-600">Waiting for barcode scan...</p>
+            <p class="text-[11px] text-slate-400">Scan any Flipkart packet to verify Normal/Large &amp; auto-tick below.</p>
+          </div>
+        </div>
+
+        <!-- Live Progress Bar & Counters -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-slate-700">Total Packets: <strong id="scanTotalCount" class="text-slate-900">0</strong></span>
+              <span class="font-bold text-emerald-700">✅ Verified: <strong id="scanVerifiedCount">0</strong></span>
+              <span class="font-bold text-amber-700">⏳ Pending: <strong id="scanPendingCount">0</strong></span>
+            </div>
+            <span id="scanProgressPct" class="font-extrabold text-fkBlue tabular-nums">0% Done</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="scanProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Filter Pills (Category + Status) -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="scanCategoryFilters" class="flex flex-wrap items-center gap-1.5">
+            <!-- Category buttons injected dynamically -->
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-semibold">
+            <button type="button" class="scan-status-tab px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer" data-scan-status="ALL">All</button>
+            <button type="button" class="scan-status-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer" data-scan-status="PENDING">Pending</button>
+            <button type="button" class="scan-status-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer" data-scan-status="VERIFIED">Verified ✅</button>
+          </div>
+        </div>
+
+        <!-- Live AWB Checklist Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <div class="max-h-72 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th class="py-2 px-3 w-12 text-center">Tick</th>
+                  <th class="py-2 px-3">AWB / Tracking ID</th>
+                  <th class="py-2 px-3">Type</th>
+                  <th class="py-2 px-3">SKU</th>
+                  <th class="py-2 px-3 text-center">Page</th>
+                  <th class="py-2 px-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="scannerLiveTbody" class="text-xs divide-y divide-slate-100">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-slate-400">Upload a Flipkart PDF first to see the live AWB checklist.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Device-Locked ECDSA License Activation Gate -->
   <div id="licenseGate" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -359,10 +490,6 @@
 
   <script>
     (function () {
-      // =========================================================================
-      // STEP 1 SETUP: Paste your Public Key JSON from the Private Keygen Tool here
-      // Example: const SELLER_PUBLIC_KEY_JWK = {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"z1uk39FBLV67RaUVM37qKswHJHhrpwVsw3DCXeluP1M","y":"GwH7inp2Dh4RJSl38GTU0EIr9cREhmyHtZlUODUaFsY"};
-      // =========================================================================
       const SELLER_PUBLIC_KEY_JWK = {"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"6hPNnA9qQd4Sqa2HYsMqVFlqjUEU-sPsx-lMl2RQUtk","y":"kE6Yxccgf3NMeP89ZraihvI99H_DzVGsJcaFFlZkz-c"};
 
       const DEFAULT_NORMAL_KEYWORDS = '';
@@ -380,6 +507,14 @@
         pages: [],
         filter: 'all',
         sortOrder: 'original',
+        cropMode: 'thermal', // 'thermal' (Auto-Crop A4 -> 4x6) | 'original'
+        cropHeightPct: 48,   // % height of shipping label from top
+        cropTopPct: 2,       // % trim from top edge
+        cropSidePct: 18,     // % trim from left & right edges on A4 sheet
+        scannedAwbs: new Set(),
+        scanCategoryFilter: 'ALL',
+        scanStatusFilter: 'ALL',
+        lastScannedId: '',
       };
 
       // Elements
@@ -417,6 +552,31 @@
       const toastEl = document.getElementById('toast');
       const toastTextEl = document.getElementById('toastText');
 
+      // Cropper Elements
+      const cropModeBtns = document.querySelectorAll('.crop-mode-btn');
+      const cropFineTuneWrap = document.getElementById('cropFineTuneWrap');
+      const cropHeightSlider = document.getElementById('cropHeightSlider');
+      const cropTopSlider = document.getElementById('cropTopSlider');
+      const cropSideSlider = document.getElementById('cropSideSlider');
+      const cropHeightVal = document.getElementById('cropHeightVal');
+      const cropTopVal = document.getElementById('cropTopVal');
+      const cropSideVal = document.getElementById('cropSideVal');
+
+      // Scanner Modal Elements
+      const openScannerBtn = document.getElementById('openScannerBtn');
+      const headerScanBadge = document.getElementById('headerScanBadge');
+      const scannerModal = document.getElementById('scannerModal');
+      const closeScannerBtn = document.getElementById('closeScannerBtn');
+      const scannerInput = document.getElementById('scannerInput');
+      const scannerResultBox = document.getElementById('scannerResultBox');
+      const scanTotalCount = document.getElementById('scanTotalCount');
+      const scanVerifiedCount = document.getElementById('scanVerifiedCount');
+      const scanPendingCount = document.getElementById('scanPendingCount');
+      const scanProgressPct = document.getElementById('scanProgressPct');
+      const scanProgressBar = document.getElementById('scanProgressBar');
+      const scanCategoryFilters = document.getElementById('scanCategoryFilters');
+      const scannerLiveTbody = document.getElementById('scannerLiveTbody');
+
       let toastTimer = null;
 
       function showToast(msg) {
@@ -428,13 +588,47 @@
         }, 3200);
       }
 
-      // Load saved rules & sort preference
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Compute PDF Crop Box (PDF origin is bottom-left)
+      function getCropBoxForPage(width, height) {
+        if (state.cropMode !== 'thermal') {
+          return { x: 0, y: 0, w: width, h: height, isCropped: false };
+        }
+        // If page is already small (e.g., 4x6 thermal ~288x432 pts), avoid over-trimming sides
+        const isAlreadySmall = width < 420 && height < 550;
+        const sideFrac = isAlreadySmall ? 0 : (state.cropSidePct / 100);
+        const topFrac = isAlreadySmall ? 0 : (state.cropTopPct / 100);
+        const heightFrac = isAlreadySmall ? 1 : (state.cropHeightPct / 100);
+
+        const x = width * sideFrac;
+        const w = Math.max(50, width * (1 - sideFrac * 2));
+        const topY = height * (1 - topFrac);
+        const h = Math.max(50, Math.min(topY, height * heightFrac));
+        const y = Math.max(0, topY - h);
+
+        return { x, y, w, h, isCropped: !isAlreadySmall };
+      }
+
+      // Load saved rules, crop settings & sort preference
       try {
         const savedNormKw = localStorage.getItem('fk_normal_keywords');
         const savedLargeKw = localStorage.getItem('fk_large_keywords');
         const savedFallback = localStorage.getItem('fk_unmatched_fallback');
         const savedWhole = localStorage.getItem('fk_whole_word');
         const savedSort = localStorage.getItem('fk_sort_order');
+        const savedCropMode = localStorage.getItem('fk_crop_mode');
+        const savedCropH = localStorage.getItem('fk_crop_h');
+        const savedCropT = localStorage.getItem('fk_crop_t');
+        const savedCropS = localStorage.getItem('fk_crop_s');
+
         if (savedNormKw !== null) normalKeywordsEl.value = savedNormKw;
         if (savedLargeKw !== null) largeKeywordsEl.value = savedLargeKw;
         if (savedFallback) unmatchedFallbackEl.value = savedFallback;
@@ -443,7 +637,30 @@
           state.sortOrder = savedSort;
           sortOrderSelect.value = savedSort;
         }
+        if (savedCropMode === 'original' || savedCropMode === 'thermal') {
+          state.cropMode = savedCropMode;
+        }
+        if (savedCropH) state.cropHeightPct = Number(savedCropH) || 48;
+        if (savedCropT !== null) state.cropTopPct = Number(savedCropT);
+        if (savedCropS !== null) state.cropSidePct = Number(savedCropS);
       } catch (_) {}
+
+      function syncCropUi() {
+        cropModeBtns.forEach(btn => {
+          const active = btn.getAttribute('data-crop-mode') === state.cropMode;
+          btn.className = active
+            ? 'crop-mode-btn px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer'
+            : 'crop-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+        });
+        cropFineTuneWrap.classList.toggle('hidden', state.cropMode !== 'thermal');
+        cropHeightSlider.value = state.cropHeightPct;
+        cropTopSlider.value = state.cropTopPct;
+        cropSideSlider.value = state.cropSidePct;
+        cropHeightVal.textContent = `${state.cropHeightPct}%`;
+        cropTopVal.textContent = `${state.cropTopPct}%`;
+        cropSideVal.textContent = `${state.cropSidePct}%`;
+      }
+      syncCropUi();
 
       function saveRules() {
         try {
@@ -452,6 +669,10 @@
           localStorage.setItem('fk_unmatched_fallback', unmatchedFallbackEl.value);
           localStorage.setItem('fk_whole_word', String(wholeWordToggle.checked));
           localStorage.setItem('fk_sort_order', state.sortOrder);
+          localStorage.setItem('fk_crop_mode', state.cropMode);
+          localStorage.setItem('fk_crop_h', String(state.cropHeightPct));
+          localStorage.setItem('fk_crop_t', String(state.cropTopPct));
+          localStorage.setItem('fk_crop_s', String(state.cropSidePct));
         } catch (_) {}
       }
 
@@ -520,6 +741,22 @@
         return 'UNKNOWN';
       }
 
+      function extractAwb(text) {
+        if (!text) return '';
+        const clean = text.replace(/\s+/g, ' ').trim();
+
+        const fmpMatch = clean.match(/\b(FMP[A-Z0-9]{8,18})\b/i);
+        if (fmpMatch) return fmpMatch[1].toUpperCase();
+
+        const awbLabelMatch = clean.match(/\bAWB\s*(?:No\.?|Number|#|:)?\s*[:\-]?\s*([A-Z0-9]{8,22})\b/i);
+        if (awbLabelMatch) return awbLabelMatch[1].toUpperCase();
+
+        const odMatch = clean.match(/\b(OD\d{14,22})\b/i);
+        if (odMatch) return odMatch[1].toUpperCase();
+
+        return '';
+      }
+
       function getSortedPages(pagesList) {
         const copy = pagesList.slice();
         if (state.sortOrder === 'sku_asc') {
@@ -544,14 +781,54 @@
         progressBar.style.width = `${rounded}%`;
       }
 
-      async function renderThumbDataUrl(pdfJsPage) {
-        const viewport = pdfJsPage.getViewport({ scale: 0.65 });
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        await pdfJsPage.render({ canvasContext: ctx, viewport }).promise;
-        return canvas.toDataURL('image/png');
+      async function renderCroppedDataUrl(pdfJsPage, scale = 0.85) {
+        const baseViewport = pdfJsPage.getViewport({ scale: 1.0 });
+        const crop = getCropBoxForPage(baseViewport.width, baseViewport.height);
+
+        const fullViewport = pdfJsPage.getViewport({ scale });
+        const fullCanvas = document.createElement('canvas');
+        const fullCtx = fullCanvas.getContext('2d');
+        fullCanvas.width = fullViewport.width;
+        fullCanvas.height = fullViewport.height;
+        await pdfJsPage.render({ canvasContext: fullCtx, viewport: fullViewport }).promise;
+
+        if (!crop.isCropped) {
+          return fullCanvas.toDataURL('image/png');
+        }
+
+        // Convert PDF bottom-left crop box to Canvas top-left coordinates
+        const sx = Math.round(crop.x * scale);
+        const sy = Math.round((baseViewport.height - (crop.y + crop.h)) * scale);
+        const sw = Math.max(10, Math.round(crop.w * scale));
+        const sh = Math.max(10, Math.round(crop.h * scale));
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = sw;
+        outCanvas.height = sh;
+        const outCtx = outCanvas.getContext('2d');
+        outCtx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        return outCanvas.toDataURL('image/png');
+      }
+
+      async function refreshAllThumbnails() {
+        if (!state.pages.length || !window.pdfjsLib) return;
+        const jsDocs = new Map();
+        for (let i = 0; i < state.pages.length; i++) {
+          const p = state.pages[i];
+          setProgress(true, `Updating crop preview (${i + 1}/${state.pages.length})...`, ((i + 1) / state.pages.length) * 100);
+          let doc = jsDocs.get(p.fileId);
+          if (!doc) {
+            const fileObj = state.files.find(f => f.id === p.fileId);
+            doc = await window.pdfjsLib.getDocument({ data: fileObj.bytes.slice() }).promise;
+            jsDocs.set(p.fileId, doc);
+          }
+          const page = await doc.getPage(p.pageNumber);
+          try {
+            p.thumbDataUrl = await renderCroppedDataUrl(page, 0.85);
+          } catch (_) {}
+        }
+        setProgress(false, '', 0);
+        renderAll();
       }
 
       async function processPdfBytes(fileName, uint8Array) {
@@ -567,19 +844,23 @@
         const numPages = pdfDoc.numPages;
 
         for (let i = 1; i <= numPages; i++) {
-          setProgress(true, `Scanning ${fileName} (page ${i}/${numPages})...`, (i / numPages) * 100);
+          setProgress(true, `Cropping & scanning ${fileName} (page ${i}/${numPages})...`, (i / numPages) * 100);
           const page = await pdfDoc.getPage(i);
           const textContent = await page.getTextContent();
           const pageText = textContent.items.map((item) => item.str).join(' ');
           const { category, matchedKeyword } = classifyText(pageText);
           const sku = extractSku(pageText);
+          const awb = extractAwb(pageText);
+          const pageKey = `p_${fileId}_${i}`;
           let thumbDataUrl = null;
           try {
-            thumbDataUrl = await renderThumbDataUrl(page);
+            thumbDataUrl = await renderCroppedDataUrl(page, 0.85);
           } catch (_) {}
 
           state.pages.push({
-            id: `p_${fileId}_${i}`,
+            id: pageKey,
+            scanId: awb || pageKey,
+            awb,
             orderIndex: state.pages.length,
             fileId,
             fileName,
@@ -613,7 +894,12 @@
           }
         }
         renderAll();
-        showToast(`Loaded ${pdfFiles.length} PDF file(s).`);
+        renderLiveScannerUI();
+        showToast(
+          state.cropMode === 'thermal'
+            ? `Cropped & sorted ${pdfFiles.length} PDF file(s) to 4x6 Thermal.`
+            : `Loaded ${pdfFiles.length} PDF file(s).`
+        );
       }
 
       function reclassifyAll() {
@@ -628,6 +914,7 @@
           p.matchedKeyword = res.matchedKeyword;
         }
         renderAll();
+        renderLiveScannerUI();
         showToast('Re-sorted all labels with updated rules.');
       }
 
@@ -656,7 +943,7 @@
 
         unmatchedNoteEl.textContent = unmatchedPages.length
           ? `${unmatchedPages.length} unmatched`
-          : 'pages ready';
+          : (state.cropMode === 'thermal' ? '4x6 cropped ready' : 'pages ready');
 
         unmatchedTab.classList.toggle('hidden', unmatchedPages.length === 0);
         if (state.filter === 'unmatched' && unmatchedPages.length === 0) {
@@ -692,6 +979,7 @@
           filtered.forEach((p) => {
             const isLarge = p.category === 'large';
             const isUnmatched = p.category === 'unmatched';
+            const isScanned = state.scannedAwbs.has(p.scanId);
             const cardBorder = isLarge
               ? 'border-amber-200 bg-amber-50/30'
               : isUnmatched
@@ -706,8 +994,8 @@
 
             const meta = document.createElement('div');
             meta.className = 'min-w-0';
-            meta.innerHTML = `<p class="text-xs font-semibold text-slate-800 truncate" title="${p.fileName}">${p.fileName}</p>
-              <p class="text-[11px] text-slate-500 truncate">Page ${p.pageNumber}${p.matchedKeyword ? ` • ${p.matchedKeyword}` : ''}</p>`;
+            meta.innerHTML = `<p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(p.fileName)}">${escapeHtml(p.fileName)}</p>
+              <p class="text-[11px] text-slate-500 truncate">Page ${p.pageNumber}${p.awb ? ` • ${escapeHtml(p.awb)}` : ''}${isScanned ? ' • ✅' : ''}</p>`;
 
             const toggleBtn = document.createElement('button');
             toggleBtn.type = 'button';
@@ -724,6 +1012,7 @@
               p.category = isLarge ? 'normal' : 'large';
               p.matchedKeyword = 'Manual';
               renderAll();
+              renderLiveScannerUI();
             });
 
             topRow.appendChild(meta);
@@ -733,7 +1022,7 @@
             const skuBar = document.createElement('div');
             skuBar.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700 truncate';
             skuBar.title = p.sku;
-            skuBar.innerHTML = `<span class="font-semibold text-slate-400 mr-1">SKU:</span><span class="font-semibold text-slate-800">${p.sku}</span>`;
+            skuBar.innerHTML = `<span class="font-semibold text-slate-400 mr-1">SKU:</span><span class="font-semibold text-slate-800">${escapeHtml(p.sku)}</span>`;
             card.appendChild(skuBar);
 
             const thumbWrap = document.createElement('div');
@@ -756,6 +1045,212 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
+      // =========================================================================
+      // LIVE BARCODE / AWB DISPATCH VERIFIER & AUTO-TICK CHECKLIST
+      // =========================================================================
+      function renderLiveScannerUI() {
+        const records = getSortedPages(state.pages);
+        const total = records.length;
+        let verified = 0;
+        let normalTotal = 0, normalVerified = 0;
+        let largeTotal = 0, largeVerified = 0;
+
+        for (const r of records) {
+          const isDone = state.scannedAwbs.has(r.scanId);
+          if (isDone) verified++;
+          if (r.category === 'normal') {
+            normalTotal++;
+            if (isDone) normalVerified++;
+          } else if (r.category === 'large') {
+            largeTotal++;
+            if (isDone) largeVerified++;
+          }
+        }
+
+        const pending = Math.max(0, total - verified);
+        const pct = total > 0 ? Math.round((verified / total) * 100) : 0;
+
+        if (headerScanBadge) {
+          if (verified > 0) {
+            headerScanBadge.textContent = `${verified}/${total}`;
+            headerScanBadge.classList.remove('hidden');
+          } else {
+            headerScanBadge.classList.add('hidden');
+          }
+        }
+
+        scanTotalCount.textContent = total;
+        scanVerifiedCount.textContent = verified;
+        scanPendingCount.textContent = pending;
+        scanProgressPct.textContent = `${pct}% Done`;
+        scanProgressBar.style.width = `${pct}%`;
+
+        const catPills = [
+          { id: 'ALL', label: `All (${verified}/${total})` },
+          { id: 'normal', label: `Normal (${normalVerified}/${normalTotal})` },
+          { id: 'large', label: `Large (${largeVerified}/${largeTotal})` },
+        ];
+        scanCategoryFilters.innerHTML = catPills.map(c => {
+          const active = state.scanCategoryFilter === c.id;
+          return `<button type="button" data-scan-cat="${c.id}" class="scan-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${active ? 'bg-fkBlue text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${c.label}</button>`;
+        }).join('');
+
+        scanCategoryFilters.querySelectorAll('.scan-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scanCategoryFilter = btn.getAttribute('data-scan-cat');
+            renderLiveScannerUI();
+          });
+        });
+
+        if (total === 0) {
+          scannerLiveTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Upload a Flipkart PDF first to see the live AWB checklist.</td></tr>`;
+          return;
+        }
+
+        const visibleRows = records.filter(r => {
+          if (state.scanCategoryFilter !== 'ALL' && r.category !== state.scanCategoryFilter) return false;
+          const isDone = state.scannedAwbs.has(r.scanId);
+          if (state.scanStatusFilter === 'VERIFIED' && !isDone) return false;
+          if (state.scanStatusFilter === 'PENDING' && isDone) return false;
+          return true;
+        });
+
+        if (visibleRows.length === 0) {
+          scannerLiveTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No packets in this filter view.</td></tr>`;
+          return;
+        }
+
+        scannerLiveTbody.innerHTML = visibleRows.map(r => {
+          const isChecked = state.scannedAwbs.has(r.scanId);
+          const isJustScanned = state.lastScannedId === r.scanId;
+          const isLarge = r.category === 'large';
+
+          const rowBg = isJustScanned
+            ? 'bg-emerald-100/90 ring-1 ring-inset ring-emerald-400'
+            : (isChecked ? 'bg-emerald-50/60' : 'hover:bg-slate-50');
+
+          const typeBadge = isLarge
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Large</span>'
+            : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-fkBlue border border-blue-200">Normal</span>';
+
+          return `
+            <tr id="fk-scan-row-${escapeHtml(r.scanId)}" class="${rowBg} transition-colors">
+              <td class="py-2 px-3 text-center">
+                <input type="checkbox" data-toggle-fk-scan="${escapeHtml(r.scanId)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              </td>
+              <td class="py-2 px-3 font-mono text-[11px] font-bold ${isChecked ? 'text-emerald-900' : 'text-slate-900'}">
+                ${escapeHtml(r.awb || `Page ${r.pageNumber} (No AWB)`)}
+              </td>
+              <td class="py-2 px-3">${typeBadge}</td>
+              <td class="py-2 px-3 font-mono text-[11px] text-slate-700 break-all">${escapeHtml(r.sku)}</td>
+              <td class="py-2 px-3 text-center text-slate-500">${r.pageNumber}</td>
+              <td class="py-2 px-3 text-right">
+                ${isChecked
+                  ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">✅ Verified</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Pending</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        scannerLiveTbody.querySelectorAll('input[data-toggle-fk-scan]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const id = chk.getAttribute('data-toggle-fk-scan');
+            if (chk.checked) {
+              state.scannedAwbs.add(id);
+              state.lastScannedId = id;
+            } else {
+              state.scannedAwbs.delete(id);
+              if (state.lastScannedId === id) state.lastScannedId = '';
+            }
+            renderLiveScannerUI();
+            renderAll();
+            scannerInput.focus();
+          });
+        });
+
+        if (state.lastScannedId) {
+          const targetRow = document.getElementById(`fk-scan-row-${state.lastScannedId}`);
+          if (targetRow) {
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
+      document.querySelectorAll('.scan-status-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.scanStatusFilter = tab.getAttribute('data-scan-status');
+          document.querySelectorAll('.scan-status-tab').forEach(t => {
+            if (t === tab) {
+              t.className = 'scan-status-tab px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer';
+            } else {
+              t.className = 'scan-status-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+            }
+          });
+          renderLiveScannerUI();
+        });
+      });
+
+      openScannerBtn.addEventListener('click', () => {
+        renderLiveScannerUI();
+        scannerModal.classList.remove('hidden');
+        setTimeout(() => scannerInput.focus(), 50);
+      });
+
+      closeScannerBtn.addEventListener('click', () => {
+        scannerModal.classList.add('hidden');
+      });
+
+      scannerInput.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const query = scannerInput.value.trim().toUpperCase();
+        scannerInput.value = '';
+        if (!query) return;
+
+        if (!state.pages.length) {
+          scannerResultBox.className = 'rounded-xl border border-amber-200 bg-amber-50 p-3.5 flex flex-col justify-center text-center space-y-1';
+          scannerResultBox.innerHTML = `<p class="text-xs font-bold text-amber-900">No PDF Loaded Yet!</p><p class="text-[11px] text-amber-700">Please upload today's Flipkart PDF first so the scanner can verify packets.</p>`;
+          return;
+        }
+
+        const found = state.pages.find(
+          p => (p.awb && p.awb.toUpperCase() === query) || (p.text && p.text.toUpperCase().includes(query) && query.length >= 8)
+        );
+
+        if (!found) {
+          scannerResultBox.className = 'rounded-xl border-2 border-rose-300 bg-rose-50 p-3.5 flex flex-col justify-center text-center space-y-1';
+          scannerResultBox.innerHTML = `
+            <p class="text-sm font-extrabold text-rose-800">❌ NOT FOUND IN TODAY'S BATCH</p>
+            <p class="text-xs text-rose-700">Code <strong>${escapeHtml(query)}</strong> does not match any loaded label.</p>`;
+          return;
+        }
+
+        const scanId = found.scanId;
+        const typeLabel = found.category === 'large' ? 'LARGE' : 'NORMAL';
+
+        if (state.scannedAwbs.has(scanId)) {
+          state.lastScannedId = scanId;
+          renderLiveScannerUI();
+          scannerResultBox.className = 'rounded-xl border-2 border-amber-400 bg-amber-50 p-3.5 flex flex-col justify-center text-center space-y-1';
+          scannerResultBox.innerHTML = `
+            <p class="text-sm font-extrabold text-amber-900">⚠️ ALREADY TICKED! (DOUBLE SCAN ALERT)</p>
+            <p class="text-xs text-amber-800">Type: <strong>${typeLabel}</strong> &bull; SKU: <strong>${escapeHtml(found.sku)}</strong></p>`;
+          return;
+        }
+
+        state.scannedAwbs.add(scanId);
+        state.lastScannedId = scanId;
+        renderLiveScannerUI();
+        renderAll();
+
+        scannerResultBox.className = 'rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3.5 flex flex-col justify-center text-center space-y-1';
+        scannerResultBox.innerHTML = `
+          <p class="text-sm font-extrabold text-emerald-800">✅ TICKED &amp; VERIFIED: ${typeLabel} PACKET</p>
+          <p class="text-xs font-semibold text-emerald-900">AWB: <span class="font-mono">${escapeHtml(found.awb || query)}</span> &bull; SKU: <span class="font-mono">${escapeHtml(found.sku)}</span></p>`;
+      });
+
+      // Build Cropped & Sorted Category PDF (4x6 Thermal or Original)
       async function buildCategoryPdf(category) {
         const targetPages = getSortedPages(state.pages.filter((p) => p.category === category));
         if (!targetPages.length) return null;
@@ -770,8 +1265,40 @@
             srcDoc = await window.PDFLib.PDFDocument.load(fileObj.bytes);
             loadedSourceDocs.set(p.fileId, srcDoc);
           }
-          const [copiedPage] = await outDoc.copyPages(srcDoc, [p.pageIndex]);
-          outDoc.addPage(copiedPage);
+
+          if (state.cropMode === 'thermal') {
+            const srcPage = srcDoc.getPage(p.pageIndex);
+            const { width, height } = srcPage.getSize();
+            const crop = getCropBoxForPage(width, height);
+
+            if (crop.isCropped) {
+              // Standard 4x6 inch Thermal Page (288 x 432 points)
+              const THERMAL_W = 288;
+              const THERMAL_H = 432;
+              const embedded = await outDoc.embedPage(srcPage, {
+                left: crop.x,
+                bottom: crop.y,
+                right: crop.x + crop.w,
+                top: crop.y + crop.h,
+              });
+              const scale = Math.min((THERMAL_W - 8) / embedded.width, (THERMAL_H - 8) / embedded.height);
+              const drawW = embedded.width * scale;
+              const drawH = embedded.height * scale;
+              const newPage = outDoc.addPage([THERMAL_W, THERMAL_H]);
+              newPage.drawPage(embedded, {
+                x: (THERMAL_W - drawW) / 2,
+                y: (THERMAL_H - drawH) / 2,
+                width: drawW,
+                height: drawH,
+              });
+            } else {
+              const [copiedPage] = await outDoc.copyPages(srcDoc, [p.pageIndex]);
+              outDoc.addPage(copiedPage);
+            }
+          } else {
+            const [copiedPage] = await outDoc.copyPages(srcDoc, [p.pageIndex]);
+            outDoc.addPage(copiedPage);
+          }
         }
 
         return await outDoc.save();
@@ -799,8 +1326,11 @@
           showToast(`No ${category} labels to download.`);
           return;
         }
+        const suffix = state.cropMode === 'thermal' ? '_4x6_Cropped' : '';
         const filename =
-          category === 'normal' ? 'Flipkart_Normal_Labels.pdf' : 'Flipkart_Large_Labels.pdf';
+          category === 'normal'
+            ? `Flipkart_Normal_Labels${suffix}.pdf`
+            : `Flipkart_Large_Labels${suffix}.pdf`;
         triggerDownload(bytes, filename);
         showToast(`Downloaded ${filename}`);
       }
@@ -835,17 +1365,12 @@
               loadedJsDocs.set(p.fileId, jsDoc);
             }
             const page = await jsDoc.getPage(p.pageNumber);
-            const viewport = page.getViewport({ scale: 2.5 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: ctx, viewport }).promise;
+            const croppedPngUrl = await renderCroppedDataUrl(page, 2.5);
 
             const wrap = document.createElement('div');
             wrap.className = 'print-page';
             const img = document.createElement('img');
-            img.src = canvas.toDataURL('image/png');
+            img.src = croppedPngUrl;
             wrap.appendChild(img);
             printArea.appendChild(wrap);
           }
@@ -865,6 +1390,7 @@
           showToast('PDF library still loading...');
           return;
         }
+        // Generates a Raw A4 Flipkart PDF (595 x 842 pts) so you can see the Auto-Cropper in action!
         const doc = await window.PDFLib.PDFDocument.create();
         const fontBold = await doc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
         const fontReg = await doc.embedFont(window.PDFLib.StandardFonts.Helvetica);
@@ -877,27 +1403,63 @@
         ];
 
         for (const s of samples) {
-          const page = doc.addPage([288, 432]);
-          page.drawRectangle({ x: 12, y: 12, width: 264, height: 408, borderWidth: 1.5, borderColor: window.PDFLib.rgb(0.1, 0.1, 0.1) });
-          page.drawText('Flipkart', { x: 24, y: 392, size: 16, font: fontBold });
-          page.drawText(s.courier, { x: 24, y: 368, size: 11, font: fontBold });
-          page.drawText(`AWB: ${s.awb}`, { x: 24, y: 342, size: 10, font: fontReg });
-          page.drawText(`Type: ${s.note}`, { x: 24, y: 318, size: 11, font: fontBold });
-          page.drawLine({ start: { x: 12, y: 295 }, end: { x: 276, y: 295 }, thickness: 1 });
-          page.drawText('SKU ID', { x: 24, y: 275, size: 9, font: fontBold });
-          page.drawText('QTY', { x: 245, y: 275, size: 9, font: fontBold });
-          page.drawText(`1 ${s.sku}`, { x: 24, y: 255, size: 8.5, font: fontReg });
-          page.drawText(s.qty, { x: 250, y: 255, size: 9, font: fontReg });
-          page.drawText('Not for resale.', { x: 24, y: 36, size: 9, font: fontBold });
+          const page = doc.addPage([595, 842]);
+          // Centered label box matching raw Flipkart A4 layout
+          page.drawRectangle({ x: 112, y: 440, width: 371, height: 382, borderWidth: 1.5, borderColor: window.PDFLib.rgb(0.1, 0.1, 0.1) });
+          page.drawText('Flipkart', { x: 126, y: 798, size: 16, font: fontBold });
+          page.drawText(s.courier, { x: 126, y: 774, size: 11, font: fontBold });
+          page.drawText(`AWB: ${s.awb}`, { x: 126, y: 748, size: 10, font: fontReg });
+          page.drawText(`Type: ${s.note}`, { x: 126, y: 724, size: 11, font: fontBold });
+          page.drawLine({ start: { x: 112, y: 702 }, end: { x: 483, y: 702 }, thickness: 1 });
+          page.drawText('SKU ID', { x: 126, y: 682, size: 9, font: fontBold });
+          page.drawText('QTY', { x: 445, y: 682, size: 9, font: fontBold });
+          page.drawText(`1 ${s.sku}`, { x: 126, y: 662, size: 8.5, font: fontReg });
+          page.drawText(s.qty, { x: 450, y: 662, size: 9, font: fontReg });
+          page.drawText('Not for resale.', { x: 126, y: 456, size: 9, font: fontBold });
+
+          // Bottom Tax Invoice portion (trimmed away automatically by Auto-Cropper)
+          page.drawLine({ start: { x: 40, y: 415 }, end: { x: 555, y: 415 }, thickness: 1, dashArray: [4, 4] });
+          page.drawText('TAX INVOICE (Trimmed automatically in 4x6 Auto-Crop mode)', { x: 135, y: 385, size: 10, font: fontReg, color: window.PDFLib.rgb(0.5, 0.5, 0.5) });
         }
 
         const bytes = await doc.save();
-        await processPdfBytes('Sample_Flipkart_Cropped_Labels.pdf', bytes);
+        await processPdfBytes('Sample_Raw_Flipkart_A4_Labels.pdf', bytes);
         renderAll();
-        showToast('Sample batch loaded (2 Normal, 2 Large).');
+        renderLiveScannerUI();
+        showToast('Sample raw A4 batch loaded & auto-cropped to 4x6 (2 Normal, 2 Large).');
       }
 
-      // Event Listeners
+      // Cropper Event Listeners
+      cropModeBtns.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.getAttribute('data-crop-mode');
+          if (state.cropMode === mode) return;
+          state.cropMode = mode;
+          syncCropUi();
+          saveRules();
+          await refreshAllThumbnails();
+          showToast(mode === 'thermal' ? 'Switched to 4x6 Thermal Auto-Crop.' : 'Switched to Original PDF Size.');
+        });
+      });
+
+      let cropDebounce = null;
+      function onCropSliderInput() {
+        state.cropHeightPct = Number(cropHeightSlider.value);
+        state.cropTopPct = Number(cropTopSlider.value);
+        state.cropSidePct = Number(cropSideSlider.value);
+        syncCropUi();
+        saveRules();
+        clearTimeout(cropDebounce);
+        cropDebounce = setTimeout(() => {
+          refreshAllThumbnails();
+        }, 250);
+      }
+
+      cropHeightSlider.addEventListener('input', onCropSliderInput);
+      cropTopSlider.addEventListener('input', onCropSliderInput);
+      cropSideSlider.addEventListener('input', onCropSliderInput);
+
+      // File & Sorting Event Listeners
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files.length) {
           handleFiles(e.target.files);
@@ -936,6 +1498,7 @@
         state.sortOrder = sortOrderSelect.value;
         saveRules();
         renderAll();
+        renderLiveScannerUI();
         showToast(
           state.sortOrder === 'original'
             ? 'Using original PDF order.'
@@ -965,8 +1528,13 @@
         state.files = [];
         state.pages = [];
         state.filter = 'all';
+        state.scannedAwbs.clear();
+        state.scanCategoryFilter = 'ALL';
+        state.scanStatusFilter = 'ALL';
+        state.lastScannedId = '';
         printArea.innerHTML = '';
         renderAll();
+        renderLiveScannerUI();
         showToast('Cleared all uploaded labels.');
       });
 
