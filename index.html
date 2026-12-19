@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flipkart Label Cropper &amp; Sorter — Normal &amp; Large PDF Splitter</title>
+  <title>Flipkart Label Cropper &amp; Sorter — Normal, Large &amp; Fake Order Detector</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -91,23 +91,30 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Flipkart Label Cropper &amp; Sorter</h1>
-          <p class="text-xs text-slate-500 truncate">Auto 4x6 Cropper + Normal &amp; Large Splitter + SKU Sorter + Barcode Verify</p>
+          <p class="text-xs text-slate-500 truncate">Auto 4x6 Cropper + Normal &amp; Large Splitter + Fake Detector + SKU Sorter + Barcode Verify</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <!-- NEW: Fake Order Detector Button -->
+        <button id="openFraudBtn" type="button" title="Detect Fake Orders, Same Name/Address & Uneven Orders" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Fake Detector</span>
+          <span id="headerFraudBadge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold bg-rose-600 text-white rounded-full">0</span>
+        </button>
+
         <button id="openScannerBtn" type="button" title="Scan AWB Barcode for Live Dispatch Tick" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
           <i data-lucide="scan-barcode" class="w-4 h-4"></i>
-          <span>Barcode Verify</span>
+          <span class="hidden sm:inline">Barcode Verify</span>
           <span id="headerScanBadge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold bg-emerald-600 text-white rounded-full">0</span>
         </button>
-        <button id="licenseBadge" type="button" title="Click to view License & Device ID" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 cursor-pointer"></button>
+        <button id="licenseBadge" type="button" title="Click to view License & Device ID" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 cursor-pointer"></button>
         <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-fkBlue bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Try Sample PDF</span>
+          <span class="hidden md:inline">Try Sample PDF</span>
         </button>
         <button id="clearBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
-          <span>Clear</span>
+          <span class="hidden sm:inline">Clear</span>
         </button>
       </div>
     </div>
@@ -259,7 +266,24 @@
 
     <!-- Output Summary & Download / Print Cards -->
     <section id="resultsSection" class="hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- NEW: Inline Fake / Uneven Order Alert Strip -->
+      <div id="fraudAlertBanner" class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="fraudBannerTitle" class="text-sm sm:text-base font-extrabold text-rose-900">Fake / Suspicious Orders Detected!</h3>
+            <p id="fraudBannerSubtitle" class="text-xs text-rose-800 mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <button id="viewFraudReportBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer shrink-0">
+          <span>Inspect Flagged Orders</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total & SKU Sort Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
           <div>
@@ -330,6 +354,25 @@
             </button>
           </div>
         </div>
+
+        <!-- NEW: Fake / Risky Orders Summary Card -->
+        <div class="bg-white rounded-2xl border-2 border-rose-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wide text-rose-700">Fake / Risky</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700 rounded-full">Audit</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="fraudCountCard" class="text-3xl font-extrabold text-rose-600">0</span>
+              <span class="text-xs text-slate-500">flagged</span>
+            </div>
+            <p id="fraudRiskNoteCard" class="text-[11px] text-slate-500 mt-1">Same name/addr &amp; uneven check</p>
+          </div>
+          <button id="openFraudFromCardBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            <span>View Risk Report</span>
+          </button>
+        </div>
       </div>
 
       <!-- Label Preview & Manual Override -->
@@ -339,10 +382,11 @@
             <h3 class="text-base font-bold text-slate-900">Cropped Label Preview &amp; Quick Switch</h3>
             <p class="text-xs text-slate-500">Click any label's badge to move it between Normal and Large before downloading or printing.</p>
           </div>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto" role="tablist">
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 self-start sm:self-auto gap-0.5" role="tablist">
             <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">All</button>
             <button type="button" data-filter="normal" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Normal</button>
             <button type="button" data-filter="large" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Large</button>
+            <button type="button" data-filter="risky" id="riskyTab" class="hidden filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-rose-700 hover:text-rose-900 cursor-pointer">Risky</button>
             <button type="button" data-filter="unmatched" id="unmatchedTab" class="hidden filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Unmatched</button>
           </div>
         </div>
@@ -354,10 +398,142 @@
     <!-- Empty State Hint -->
     <section id="emptyHint" class="bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
       <p class="text-sm text-slate-600">
-        Upload raw or cropped Flipkart shipping label PDF(s) above, or click <strong class="text-fkBlue">Try Sample PDF</strong> to test auto-cropping, Normal &amp; Large splitting, SKU sorting, and AWB barcode verification.
+        Upload raw or cropped Flipkart shipping label PDF(s) above, or click <strong class="text-fkBlue">Try Sample PDF</strong> to test auto-cropping, Normal &amp; Large splitting, <strong>Fake Order Detection</strong>, SKU sorting, and AWB barcode verification.
       </p>
     </section>
   </main>
+
+  <!-- NEW: Fake / Suspicious & Uneven Order Detector Modal -->
+  <div id="fraudModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-rose-100 flex flex-wrap items-center justify-between gap-3 bg-rose-50/70 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Flipkart Fake &amp; Uneven Order Detector</h3>
+            <p class="text-xs text-slate-600">Detects same name &amp; address duplicates, same address / different name, uneven quantities, high-value COD &amp; suspicious addresses.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportFraudCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="closeFraudBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 sm:p-6 flex-1 overflow-y-auto space-y-5 text-xs">
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-rose-800">Total Flagged</p>
+            <p id="fraudKpiTotal" class="text-xl font-extrabold text-rose-700 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-orange-800">Same Name &amp; Addr</p>
+            <p id="fraudKpiSameBoth" class="text-xl font-extrabold text-orange-700 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-800">Same Addr / Diff Name</p>
+            <p id="fraudKpiSameAddr" class="text-xl font-extrabold text-fuchsia-700 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Uneven Qty / Value</p>
+            <p id="fraudKpiUneven" class="text-xl font-extrabold text-amber-700 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="bg-slate-900 text-white rounded-xl p-3.5 col-span-2 sm:col-span-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-rose-300">COD Risk Value</p>
+            <p id="fraudKpiCodRisk" class="text-lg font-extrabold text-white mt-1 tabular-nums">₹0</p>
+          </div>
+        </div>
+
+        <!-- Sensitivity Controls & Search -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 font-semibold text-slate-700">
+              <span>Uneven Qty Alert ≥</span>
+              <select id="fraudQtyThreshold" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:ring-2 focus:ring-rose-500">
+                <option value="2">2 pcs</option>
+                <option value="3" selected>3 pcs</option>
+                <option value="4">4 pcs</option>
+                <option value="5">5 pcs</option>
+                <option value="10">10 pcs</option>
+              </select>
+            </label>
+
+            <label class="inline-flex items-center gap-2 font-semibold text-slate-700">
+              <span>High COD Value ≥</span>
+              <select id="fraudCodThreshold" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:ring-2 focus:ring-rose-500">
+                <option value="1000">₹1,000</option>
+                <option value="1500" selected>₹1,500</option>
+                <option value="2000">₹2,000</option>
+                <option value="3000">₹3,000</option>
+                <option value="5000">₹5,000</option>
+              </select>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="fraudChkSameNamePin" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              <span>Flag Same Name + Pincode</span>
+            </label>
+          </div>
+
+          <input id="fraudSearchInput" type="text" placeholder="Search name, address, pincode, AWB..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-fraud-tab="ALL" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer">All Flagged</button>
+            <button type="button" data-fraud-tab="SAME_NAME_ADDR" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Same Name &amp; Address</button>
+            <button type="button" data-fraud-tab="SAME_ADDR_DIFF_NAME" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Same Addr / Diff Name</button>
+            <button type="button" data-fraud-tab="SAME_NAME_PIN" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Same Name &amp; Pincode</button>
+            <button type="button" data-fraud-tab="UNEVEN" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Uneven Qty / Value</button>
+            <button type="button" data-fraud-tab="SUSPICIOUS_ADDR" class="fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Suspicious Address</button>
+          </div>
+          <span id="fraudBatchStatsNote" class="text-[11px] text-slate-500"></span>
+        </div>
+
+        <!-- Duplicate Clusters -->
+        <div id="fraudGroupsContainer" class="space-y-3"></div>
+
+        <!-- Flagged Orders Table -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+          <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Detailed Flagged Orders List</h4>
+            <span id="fraudTableCount" class="text-[11px] font-semibold text-slate-500">0 orders</span>
+          </div>
+          <div class="max-h-96 overflow-auto">
+            <table class="w-full text-left border-collapse min-w-[820px]">
+              <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th class="py-2.5 px-3">Risk</th>
+                  <th class="py-2.5 px-3">Customer Name &amp; Address</th>
+                  <th class="py-2.5 px-3">AWB / Order ID</th>
+                  <th class="py-2.5 px-3">Type / SKU</th>
+                  <th class="py-2.5 px-3 text-center">Qty</th>
+                  <th class="py-2.5 px-3 text-right">Amount / Mode</th>
+                  <th class="py-2.5 px-3">Detection Reasons</th>
+                </tr>
+              </thead>
+              <tbody id="fraudTableTbody" class="divide-y divide-slate-100 text-[11px]">
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-slate-400">Upload a Flipkart PDF to automatically run the Fake &amp; Uneven Order Detector.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Live Barcode / AWB Dispatch Verifier Modal -->
   <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
@@ -366,7 +542,7 @@
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-50/50 shrink-0">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Live Flipkart Barcode / AWB Dispatch Verifier</h3>
-          <p class="text-xs text-slate-500">Scan packet AWB barcode — matching packet automatically ticks (✅) in the live list below</p>
+          <p class="text-xs text-slate-500">Scan packet AWB barcode — matching packet automatically ticks (✅) &amp; warns if flagged as Fake/Risk</p>
         </div>
         <button id="closeScannerBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -507,14 +683,30 @@
         pages: [],
         filter: 'all',
         sortOrder: 'original',
-        cropMode: 'thermal', // 'thermal' (Auto-Crop A4 -> 4x6) | 'original'
-        cropHeightPct: 48,   // % height of shipping label from top
-        cropTopPct: 2,       // % trim from top edge
-        cropSidePct: 18,     // % trim from left & right edges on A4 sheet
+        cropMode: 'thermal',
+        cropHeightPct: 48,
+        cropTopPct: 2,
+        cropSidePct: 18,
         scannedAwbs: new Set(),
         scanCategoryFilter: 'ALL',
         scanStatusFilter: 'ALL',
         lastScannedId: '',
+        // Fake / Uneven Order Detector state
+        fraudReport: {
+          flaggedOrders: [],
+          flaggedByScanId: new Map(),
+          sameNameAddrGroups: [],
+          sameAddrDiffNameGroups: [],
+          sameNamePinGroups: [],
+          avgAmount: 0,
+          medianAmount: 0,
+          codRiskValue: 0,
+        },
+        fraudActiveTab: 'ALL',
+        fraudSearchQuery: '',
+        fraudQtyThreshold: 3,
+        fraudCodThreshold: 1500,
+        fraudCheckSameNamePin: true,
       };
 
       // Elements
@@ -546,6 +738,7 @@
       const downloadBothBtn = document.getElementById('downloadBothBtn');
       const labelsGrid = document.getElementById('labelsGrid');
       const unmatchedTab = document.getElementById('unmatchedTab');
+      const riskyTab = document.getElementById('riskyTab');
       const clearBtn = document.getElementById('clearBtn');
       const demoBtn = document.getElementById('demoBtn');
       const printArea = document.getElementById('printArea');
@@ -577,6 +770,34 @@
       const scanCategoryFilters = document.getElementById('scanCategoryFilters');
       const scannerLiveTbody = document.getElementById('scannerLiveTbody');
 
+      // Fake Detector Modal Elements
+      const openFraudBtn = document.getElementById('openFraudBtn');
+      const headerFraudBadge = document.getElementById('headerFraudBadge');
+      const fraudAlertBanner = document.getElementById('fraudAlertBanner');
+      const fraudBannerTitle = document.getElementById('fraudBannerTitle');
+      const fraudBannerSubtitle = document.getElementById('fraudBannerSubtitle');
+      const viewFraudReportBtn = document.getElementById('viewFraudReportBtn');
+      const openFraudFromCardBtn = document.getElementById('openFraudFromCardBtn');
+      const fraudCountCard = document.getElementById('fraudCountCard');
+      const fraudRiskNoteCard = document.getElementById('fraudRiskNoteCard');
+      const fraudModal = document.getElementById('fraudModal');
+      const closeFraudBtn = document.getElementById('closeFraudBtn');
+      const exportFraudCsvBtn = document.getElementById('exportFraudCsvBtn');
+      const fraudKpiTotal = document.getElementById('fraudKpiTotal');
+      const fraudKpiSameBoth = document.getElementById('fraudKpiSameBoth');
+      const fraudKpiSameAddr = document.getElementById('fraudKpiSameAddr');
+      const fraudKpiUneven = document.getElementById('fraudKpiUneven');
+      const fraudKpiCodRisk = document.getElementById('fraudKpiCodRisk');
+      const fraudQtyThreshold = document.getElementById('fraudQtyThreshold');
+      const fraudCodThreshold = document.getElementById('fraudCodThreshold');
+      const fraudChkSameNamePin = document.getElementById('fraudChkSameNamePin');
+      const fraudSearchInput = document.getElementById('fraudSearchInput');
+      const fraudTabBtns = document.querySelectorAll('.fraud-tab-btn');
+      const fraudBatchStatsNote = document.getElementById('fraudBatchStatsNote');
+      const fraudGroupsContainer = document.getElementById('fraudGroupsContainer');
+      const fraudTableCount = document.getElementById('fraudTableCount');
+      const fraudTableTbody = document.getElementById('fraudTableTbody');
+
       let toastTimer = null;
 
       function showToast(msg) {
@@ -597,12 +818,14 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Compute PDF Crop Box (PDF origin is bottom-left)
+      function formatINR(num) {
+        return '₹' + (Number(num) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
       function getCropBoxForPage(width, height) {
         if (state.cropMode !== 'thermal') {
           return { x: 0, y: 0, w: width, h: height, isCropped: false };
         }
-        // If page is already small (e.g., 4x6 thermal ~288x432 pts), avoid over-trimming sides
         const isAlreadySmall = width < 420 && height < 550;
         const sideFrac = isAlreadySmall ? 0 : (state.cropSidePct / 100);
         const topFrac = isAlreadySmall ? 0 : (state.cropTopPct / 100);
@@ -677,10 +900,7 @@
       }
 
       function parseKeywords(raw) {
-        return raw
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
+        return raw.split(',').map((s) => s.trim()).filter(Boolean);
       }
 
       function escapeRegex(str) {
@@ -692,9 +912,7 @@
           const escaped = escapeRegex(kw);
           const pattern = wholeWord ? `\\b${escaped}\\b` : escaped;
           const regex = new RegExp(pattern, 'i');
-          if (regex.test(text)) {
-            return kw;
-          }
+          if (regex.test(text)) return kw;
         }
         return null;
       }
@@ -757,6 +975,630 @@
         return '';
       }
 
+      // =========================================================================
+      // FLIPKART CUSTOMER / ORDER METADATA EXTRACTOR & FAKE ORDER DETECTOR
+      // =========================================================================
+      function normalizeCustomerName(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/\b(mr|mrs|ms|miss|shri|smt|dr|md|mohd)\b\.?/g, ' ')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function normalizeCustomerAddress(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/\b(house|h\s*no|flat|floor|plot|room|near|opp|opposite|behind|beside|road|rd|street|st|lane|gali|nagar|colony|sector|sec|district|dist|post|po|village|vill|taluka|tehsil|india|pin|pincode|state)\b/g, ' ')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function groupItemsIntoLines(lineItems) {
+        const sorted = [...lineItems].sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+        const lines = [];
+        for (const it of sorted) {
+          const lastLine = lines[lines.length - 1];
+          if (!lastLine || Math.abs(lastLine.y - it.y) > 5) {
+            lines.push({ y: it.y, items: [it] });
+          } else {
+            lastLine.items.push(it);
+          }
+        }
+        return lines.map(l =>
+          l.items.sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim()
+        ).filter(Boolean);
+      }
+
+      function extractFlipkartFraudMeta(textContent, viewport, rawPageText) {
+        const clean = (rawPageText || '').replace(/\s+/g, ' ').trim();
+        const w = viewport ? (viewport.width || 595) : 595;
+        const h = viewport ? (viewport.height || 842) : 842;
+
+        const items = ((textContent && textContent.items) || [])
+          .map(it => ({
+            str: (it.str || '').trim(),
+            x: it.transform ? it.transform[4] : 0,
+            y: it.transform ? it.transform[5] : 0,
+          }))
+          .filter(it => it.str.length > 0);
+
+        let customerName = '';
+        let customerAddress = '';
+        let pincode = '';
+
+        // 1. Primary: coordinate-based block right after "Shipping/Customer address" / "Ship To" / "Deliver To"
+        const shipHeader = items.find(it =>
+          /(?:Shipping\s*\/\s*Customer\s*address|Customer\s*address|Ship(?:ping)?\s*To|Deliver\s*To)/i.test(it.str) &&
+          it.y >= h * 0.35
+        );
+
+        if (shipHeader) {
+          const stopItem = items.find(it =>
+            it.y < shipHeader.y - 5 &&
+            /(?:HBD\s*:|CPD\s*:|Sold\s*By|Billing\s*Address|Order\s*Id|SKU\s*ID|Not\s*for\s*resale|TAX\s*INVOICE|AWB)/i.test(it.str)
+          );
+          const stopY = stopItem ? Math.max(stopItem.y + 4, shipHeader.y - 140) : shipHeader.y - 120;
+
+          const addrItems = items.filter(it =>
+            it.y < shipHeader.y - 2 &&
+            it.y > stopY &&
+            it.x >= Math.max(0, shipHeader.x - 40) &&
+            it.x <= w * 0.85
+          );
+          const lines = groupItemsIntoLines(addrItems);
+          if (lines.length > 0) {
+            customerName = lines[0].replace(/^(?:Shipping\s*\/\s*Customer\s*address|Customer\s*address|Ship\s*To|Deliver\s*To|Name)\s*[:\-]?\s*/i, '').trim();
+            customerAddress = lines.slice(1).join(', ').trim();
+          }
+        }
+
+        // 2. Fallback: Regex match on flattened text
+        if (!customerName || !customerAddress) {
+          const rx = clean.match(/(?:Shipping\s*\/\s*Customer\s*address|Customer\s*address|Ship(?:ping)?\s*To|Deliver\s*To)\s*[:\-]?\s*(.+?)(?=\s+(?:HBD\s*:|CPD\s*:|Sold\s*By|Billing\s*Address|Order\s*Id|GSTIN|SKU\s*ID|Not\s*for\s*resale|TAX\s*INVOICE|AWB\s*:|$))/i);
+          if (rx && rx[1]) {
+            const snippet = rx[1].replace(/\s+/g, ' ').trim();
+            const commaParts = snippet.split(',').map(s => s.trim()).filter(Boolean);
+            if (commaParts.length >= 2) {
+              if (!customerName) customerName = commaParts[0];
+              if (!customerAddress) customerAddress = commaParts.slice(1).join(', ');
+            } else if (!customerName) {
+              customerName = snippet;
+            }
+          }
+        }
+
+        // Clean stray headers
+        customerAddress = customerAddress
+          .replace(/\b(?:HBD|CPD|Order\s*Id|Sold\s*By|Billing\s*Address|Not\s*for\s*resale|TAX\s*INVOICE).*$/i, '')
+          .replace(/\s+,/g, ',')
+          .replace(/,+/g, ',')
+          .replace(/^,\s*|,\s*$/g, '')
+          .trim();
+
+        const pinMatch = `${customerName} ${customerAddress}`.match(/\b([1-9]\d{5})\b/) || clean.match(/\b([1-9]\d{5})\b/);
+        if (pinMatch) pincode = pinMatch[1];
+
+        // Order ID
+        const odMatch = clean.match(/\b(OD\d{14,22})\b/i);
+        const orderId = odMatch ? odMatch[1].toUpperCase() : '';
+
+        // Payment Type (COD vs PREPAID)
+        const paymentType = /\b(?:COD|Cash\s*on\s*Delivery|Collect\s*Cash|C\.O\.D\.?)\b/i.test(clean) ? 'COD' : 'PREPAID';
+
+        // Qty extraction (Flipkart SKU ID / QTY table)
+        let qty = 1;
+        const qtyLabelMatch = clean.match(/\bQTY\s*[:\-]?\s*(\d{1,3})\b/i);
+        if (qtyLabelMatch) {
+          qty = Math.max(1, parseInt(qtyLabelMatch[1], 10) || 1);
+        } else {
+          const totalQtyMatch = clean.match(/\bTotal\s*(?:Qty|Quantity)\s*[:\-]?\s*(\d{1,3})\b/i);
+          if (totalQtyMatch) qty = Math.max(1, parseInt(totalQtyMatch[1], 10) || 1);
+        }
+
+        // Total Amount extraction
+        let totalAmount = 0;
+        const totalMatch = clean.match(/\b(?:TOTAL\s*PRICE|GRAND\s*TOTAL|TOTAL\s*AMOUNT|COLLECT\s*CASH|COD\s*AMOUNT)\s*[:\-]?\s*(?:Rs\.?|₹|INR)?\s*([\d,]+(?:\.\d{1,2})?)/i);
+        if (totalMatch) {
+          totalAmount = parseFloat(totalMatch[1].replace(/,/g, '')) || 0;
+        } else {
+          const priceMatches = [...clean.matchAll(/(?:Rs\.?|₹|INR)\s*([\d,]+(?:\.\d{1,2})?)/gi)]
+            .map(m => parseFloat(m[1].replace(/,/g, '')) || 0)
+            .filter(v => v > 0 && v < 500000);
+          if (priceMatches.length > 0) totalAmount = Math.max(...priceMatches);
+        }
+
+        return {
+          customerName: customerName || 'Unknown Customer',
+          customerAddress,
+          pincode,
+          normName: normalizeCustomerName(customerName),
+          normAddress: normalizeCustomerAddress(customerAddress),
+          orderId,
+          paymentType,
+          qty,
+          totalAmount,
+        };
+      }
+
+      function analyzeFakeAndUnevenOrders() {
+        const records = state.pages;
+        const qtyLimit = Math.max(2, Number(state.fraudQtyThreshold) || 3);
+        const codLimit = Math.max(500, Number(state.fraudCodThreshold) || 1500);
+        const checkNamePin = Boolean(state.fraudCheckSameNamePin);
+
+        const amounts = records.map(r => r.totalAmount || 0).filter(a => a > 0).sort((a, b) => a - b);
+        const avgAmount = amounts.length ? amounts.reduce((s, v) => s + v, 0) / amounts.length : 0;
+        const medianAmount = amounts.length
+          ? (amounts.length % 2 === 1
+              ? amounts[Math.floor(amounts.length / 2)]
+              : (amounts[amounts.length / 2 - 1] + amounts[amounts.length / 2]) / 2)
+          : 0;
+
+        const nameAddrMap = new Map();
+        const addrOnlyMap = new Map();
+        const namePinMap = new Map();
+
+        for (const r of records) {
+          const hasName = r.normName && r.normName.length >= 2 && r.customerName !== 'Unknown Customer';
+          const hasAddr = r.normAddress && r.normAddress.length >= 10;
+
+          if (hasName && hasAddr) {
+            const key = `${r.normName}||${r.normAddress.slice(0, 60)}`;
+            if (!nameAddrMap.has(key)) nameAddrMap.set(key, []);
+            nameAddrMap.get(key).push(r);
+          }
+
+          if (hasAddr) {
+            const aKey = r.normAddress.slice(0, 60);
+            if (!addrOnlyMap.has(aKey)) addrOnlyMap.set(aKey, []);
+            addrOnlyMap.get(aKey).push(r);
+          }
+
+          if (hasName && r.pincode) {
+            const npKey = `${r.normName}||${r.pincode}`;
+            if (!namePinMap.has(npKey)) namePinMap.set(npKey, []);
+            namePinMap.get(npKey).push(r);
+          }
+        }
+
+        const sameNameAddrGroups = [];
+        const sameNameAddrIds = new Map();
+        for (const [, list] of nameAddrMap.entries()) {
+          if (list.length >= 2) {
+            sameNameAddrGroups.push({
+              type: 'SAME_NAME_ADDR',
+              customerName: list[0].customerName,
+              customerAddress: list[0].customerAddress,
+              pincode: list[0].pincode,
+              orders: list,
+              totalQty: list.reduce((s, x) => s + x.qty, 0),
+              totalAmt: list.reduce((s, x) => s + (x.totalAmount || 0), 0),
+            });
+            for (const rec of list) sameNameAddrIds.set(rec.scanId, list.length);
+          }
+        }
+
+        const sameAddrDiffNameGroups = [];
+        const sameAddrDiffNameIds = new Map();
+        for (const [, list] of addrOnlyMap.entries()) {
+          if (list.length >= 2) {
+            const uniqueNames = new Set(list.map(x => x.normName).filter(Boolean));
+            if (uniqueNames.size >= 2) {
+              sameAddrDiffNameGroups.push({
+                type: 'SAME_ADDR_DIFF_NAME',
+                customerName: Array.from(new Set(list.map(x => x.customerName))).join(' / '),
+                customerAddress: list[0].customerAddress,
+                pincode: list[0].pincode,
+                orders: list,
+                totalQty: list.reduce((s, x) => s + x.qty, 0),
+                totalAmt: list.reduce((s, x) => s + (x.totalAmount || 0), 0),
+              });
+              for (const rec of list) sameAddrDiffNameIds.set(rec.scanId, uniqueNames.size);
+            }
+          }
+        }
+
+        const sameNamePinGroups = [];
+        const sameNamePinIds = new Map();
+        if (checkNamePin) {
+          for (const [, list] of namePinMap.entries()) {
+            if (list.length >= 2) {
+              const allAlreadyExact = list.every(x => sameNameAddrIds.has(x.scanId) && sameNameAddrIds.get(x.scanId) === list.length);
+              if (allAlreadyExact) continue;
+              sameNamePinGroups.push({
+                type: 'SAME_NAME_PIN',
+                customerName: list[0].customerName,
+                customerAddress: list.map(x => x.customerAddress).filter(Boolean)[0] || '',
+                pincode: list[0].pincode,
+                orders: list,
+                totalQty: list.reduce((s, x) => s + x.qty, 0),
+                totalAmt: list.reduce((s, x) => s + (x.totalAmount || 0), 0),
+              });
+              for (const rec of list) sameNamePinIds.set(rec.scanId, list.length);
+            }
+          }
+        }
+
+        const dummyRegex = /\b(test|testing|fake|dummy|asdf|qwerty|abcde|xxxx|zzzz|none|null|nil|no\s*address|sample|demo|12345|00000)\b/i;
+        const flaggedOrders = [];
+        const flaggedByScanId = new Map();
+        let codRiskValue = 0;
+
+        for (const r of records) {
+          const reasons = [];
+          const tags = new Set();
+          let score = 0;
+
+          if (sameNameAddrIds.has(r.scanId)) {
+            const cnt = sameNameAddrIds.get(r.scanId);
+            reasons.push(`Same Name & Address (${cnt} orders)`);
+            tags.add('SAME_NAME_ADDR');
+            score += cnt >= 3 ? 65 : 45;
+            if (r.paymentType === 'COD') score += 15;
+          }
+
+          if (sameAddrDiffNameIds.has(r.scanId)) {
+            const diffNames = sameAddrDiffNameIds.get(r.scanId);
+            reasons.push(`Same Address, ${diffNames} Diff Names`);
+            tags.add('SAME_ADDR_DIFF_NAME');
+            score += 60;
+            if (r.paymentType === 'COD') score += 15;
+          }
+
+          if (sameNamePinIds.has(r.scanId) && !sameNameAddrIds.has(r.scanId)) {
+            const cnt = sameNamePinIds.get(r.scanId);
+            reasons.push(`Same Name + Pincode ${r.pincode} (${cnt} orders)`);
+            tags.add('SAME_NAME_PIN');
+            score += 35;
+          }
+
+          if (r.qty >= qtyLimit) {
+            reasons.push(`Uneven High Qty (${r.qty} pcs)`);
+            tags.add('UNEVEN');
+            score += r.qty >= 5 ? 55 : 35;
+            if (r.paymentType === 'COD') score += 15;
+          }
+
+          if (r.paymentType === 'COD' && (r.totalAmount || 0) >= codLimit) {
+            reasons.push(`High COD Value (${formatINR(r.totalAmount)})`);
+            tags.add('UNEVEN');
+            score += (r.totalAmount || 0) >= codLimit * 1.6 ? 50 : 35;
+          } else if (
+            avgAmount > 0 &&
+            (r.totalAmount || 0) >= Math.max(800, Math.max(avgAmount, medianAmount) * 2.5)
+          ) {
+            reasons.push(`Abnormal Order Value (${formatINR(r.totalAmount)})`);
+            tags.add('UNEVEN');
+            score += 30;
+          }
+
+          const addrNoPin = (r.customerAddress || '').replace(/\b[1-9]\d{5}\b/g, '').trim();
+          const combinedText = `${r.customerName || ''} ${r.customerAddress || ''}`;
+          if (dummyRegex.test(combinedText)) {
+            reasons.push('Suspicious/Dummy Text in Address');
+            tags.add('SUSPICIOUS_ADDR');
+            score += 60;
+          }
+          if (/(.)\1{4,}/.test(combinedText.replace(/\s+/g, ''))) {
+            reasons.push('Repeated Characters (Gibberish)');
+            tags.add('SUSPICIOUS_ADDR');
+            score += 45;
+          }
+          if (r.customerName !== 'Unknown Customer' && r.normName && r.normName.length <= 2) {
+            reasons.push('Unusually Short Name');
+            tags.add('SUSPICIOUS_ADDR');
+            score += 30;
+          }
+          if (r.customerAddress && addrNoPin.length < 16) {
+            reasons.push('Incomplete / Very Short Address');
+            tags.add('SUSPICIOUS_ADDR');
+            score += 35;
+          }
+          if (r.customerAddress && !r.pincode) {
+            reasons.push('Missing 6-Digit Pincode');
+            tags.add('SUSPICIOUS_ADDR');
+            score += 25;
+          }
+
+          if (reasons.length > 0) {
+            const riskLevel = score >= 60 ? 'HIGH' : (score >= 35 ? 'MEDIUM' : 'LOW');
+            const entry = {
+              record: r,
+              reasons,
+              tags: Array.from(tags),
+              score,
+              riskLevel,
+            };
+            flaggedOrders.push(entry);
+            flaggedByScanId.set(r.scanId, entry);
+            if (r.paymentType === 'COD') codRiskValue += (r.totalAmount || 0);
+          }
+        }
+
+        flaggedOrders.sort((a, b) => b.score - a.score || (b.record.totalAmount || 0) - (a.record.totalAmount || 0));
+
+        state.fraudReport = {
+          flaggedOrders,
+          flaggedByScanId,
+          sameNameAddrGroups,
+          sameAddrDiffNameGroups,
+          sameNamePinGroups,
+          avgAmount,
+          medianAmount,
+          codRiskValue,
+        };
+
+        updateFraudBadgesAndBanner();
+      }
+
+      function updateFraudBadgesAndBanner() {
+        const rep = state.fraudReport;
+        const totalFlagged = rep.flaggedOrders.length;
+
+        fraudCountCard.textContent = String(totalFlagged);
+        if (riskyTab) {
+          riskyTab.classList.toggle('hidden', totalFlagged === 0);
+          riskyTab.textContent = totalFlagged ? `Risky (${totalFlagged})` : 'Risky';
+        }
+        if (state.filter === 'risky' && totalFlagged === 0) {
+          state.filter = 'all';
+        }
+
+        if (totalFlagged > 0) {
+          headerFraudBadge.textContent = totalFlagged;
+          headerFraudBadge.classList.remove('hidden');
+          fraudRiskNoteCard.textContent = `COD Risk: ${formatINR(rep.codRiskValue)}`;
+
+          const parts = [];
+          if (rep.sameNameAddrGroups.length) parts.push(`${rep.sameNameAddrGroups.length} Same Name & Address group(s)`);
+          if (rep.sameAddrDiffNameGroups.length) parts.push(`${rep.sameAddrDiffNameGroups.length} Same Address / Diff Name group(s)`);
+          if (rep.sameNamePinGroups.length) parts.push(`${rep.sameNamePinGroups.length} Same Name & Pincode match(es)`);
+          const unevenCnt = rep.flaggedOrders.filter(o => o.tags.includes('UNEVEN')).length;
+          if (unevenCnt) parts.push(`${unevenCnt} Uneven Qty/Value order(s)`);
+          const suspCnt = rep.flaggedOrders.filter(o => o.tags.includes('SUSPICIOUS_ADDR')).length;
+          if (suspCnt) parts.push(`${suspCnt} Suspicious Address order(s)`);
+
+          fraudBannerTitle.textContent = `⚠️ ${totalFlagged} Fake / Risky Order(s) Detected!`;
+          fraudBannerSubtitle.innerHTML = `${parts.map(escapeHtml).join(' &bull; ')} &mdash; Total COD Risk Value: <strong>${formatINR(rep.codRiskValue)}</strong>`;
+          fraudAlertBanner.classList.remove('hidden');
+        } else {
+          headerFraudBadge.classList.add('hidden');
+          fraudAlertBanner.classList.add('hidden');
+          fraudRiskNoteCard.textContent = 'Same name/addr & uneven check';
+        }
+      }
+
+      function renderFraudModal() {
+        const rep = state.fraudReport;
+        const totalFlagged = rep.flaggedOrders.length;
+        const sameBothCount = rep.flaggedOrders.filter(o => o.tags.includes('SAME_NAME_ADDR')).length;
+        const sameAddrDiffCount = rep.flaggedOrders.filter(o => o.tags.includes('SAME_ADDR_DIFF_NAME')).length;
+        const unevenCount = rep.flaggedOrders.filter(o => o.tags.includes('UNEVEN')).length;
+
+        fraudKpiTotal.textContent = totalFlagged;
+        fraudKpiSameBoth.textContent = `${rep.sameNameAddrGroups.length} (${sameBothCount})`;
+        fraudKpiSameAddr.textContent = `${rep.sameAddrDiffNameGroups.length} (${sameAddrDiffCount})`;
+        fraudKpiUneven.textContent = unevenCount;
+        fraudKpiCodRisk.textContent = formatINR(rep.codRiskValue);
+
+        fraudBatchStatsNote.textContent = rep.avgAmount > 0
+          ? `Batch Avg Order: ${formatINR(rep.avgAmount)} • Median: ${formatINR(rep.medianAmount)}`
+          : '';
+
+        fraudTabBtns.forEach(btn => {
+          const isActive = btn.getAttribute('data-fraud-tab') === state.fraudActiveTab;
+          btn.className = isActive
+            ? 'fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer'
+            : 'fraud-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+        });
+
+        const q = state.fraudSearchQuery.trim().toLowerCase();
+
+        let groupsToShow = [];
+        if (state.fraudActiveTab === 'ALL') {
+          groupsToShow = [...rep.sameAddrDiffNameGroups, ...rep.sameNameAddrGroups, ...rep.sameNamePinGroups];
+        } else if (state.fraudActiveTab === 'SAME_NAME_ADDR') {
+          groupsToShow = rep.sameNameAddrGroups;
+        } else if (state.fraudActiveTab === 'SAME_ADDR_DIFF_NAME') {
+          groupsToShow = rep.sameAddrDiffNameGroups;
+        } else if (state.fraudActiveTab === 'SAME_NAME_PIN') {
+          groupsToShow = rep.sameNamePinGroups;
+        }
+
+        if (q) {
+          groupsToShow = groupsToShow.filter(g => {
+            const hay = `${g.customerName} ${g.customerAddress} ${g.pincode} ${g.orders.map(o => `${o.awb} ${o.orderId} ${o.sku}`).join(' ')}`.toLowerCase();
+            return hay.includes(q);
+          });
+        }
+
+        if (groupsToShow.length > 0) {
+          fraudGroupsContainer.innerHTML = `
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Duplicate Customer &amp; Address Clusters (${groupsToShow.length})</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${groupsToShow.map(g => {
+                const labelMap = {
+                  SAME_NAME_ADDR: { title: 'Same Name & Address', cls: 'border-orange-300 bg-orange-50/70', badge: 'bg-orange-600 text-white' },
+                  SAME_ADDR_DIFF_NAME: { title: 'Same Address • Different Names', cls: 'border-fuchsia-300 bg-fuchsia-50/70', badge: 'bg-fuchsia-600 text-white' },
+                  SAME_NAME_PIN: { title: 'Same Name & Pincode', cls: 'border-amber-300 bg-amber-50/70', badge: 'bg-amber-600 text-white' },
+                };
+                const meta = labelMap[g.type];
+                return `
+                  <div class="rounded-xl border ${meta.cls} p-3.5 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${meta.badge}">${meta.title}</span>
+                      <span class="text-[11px] font-extrabold text-slate-900 tabular-nums">${g.orders.length} Orders &bull; ${g.totalQty} pcs &bull; ${formatINR(g.totalAmt)}</span>
+                    </div>
+                    <div>
+                      <p class="font-bold text-slate-900 text-xs">${escapeHtml(g.customerName)}</p>
+                      <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(g.customerAddress || 'Address not parsed')}${g.pincode ? ` — <strong>${escapeHtml(g.pincode)}</strong>` : ''}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${g.orders.map(o => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-[10px] text-slate-800">
+                          ${o.category === 'large' ? 'LARGE' : 'NORMAL'} &bull; ${escapeHtml(o.awb || `P${o.pageNumber}`)} &bull; <strong>${escapeHtml(o.paymentType)}</strong>
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          fraudGroupsContainer.innerHTML = '';
+        }
+
+        const visibleRows = rep.flaggedOrders.filter(item => {
+          if (state.fraudActiveTab !== 'ALL' && !item.tags.includes(state.fraudActiveTab)) return false;
+          if (q) {
+            const r = item.record;
+            const hay = `${r.customerName} ${r.customerAddress} ${r.pincode} ${r.awb} ${r.orderId} ${r.sku} ${r.category} ${item.reasons.join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        fraudTableCount.textContent = `${visibleRows.length} order(s)`;
+
+        if (state.pages.length === 0) {
+          fraudTableTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Upload a Flipkart PDF to automatically run the Fake &amp; Uneven Order Detector.</td></tr>`;
+          return;
+        }
+
+        if (visibleRows.length === 0) {
+          fraudTableTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-emerald-700 font-semibold">✅ No suspicious or uneven orders found in this view!</td></tr>`;
+          return;
+        }
+
+        fraudTableTbody.innerHTML = visibleRows.map(item => {
+          const r = item.record;
+          const riskBadge = item.riskLevel === 'HIGH'
+            ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">HIGH</span>'
+            : (item.riskLevel === 'MEDIUM'
+                ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">MED</span>'
+                : '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-500 text-white">LOW</span>');
+
+          const catBadge = r.category === 'large'
+            ? '<span class="font-bold text-amber-700">LARGE</span>'
+            : '<span class="font-bold text-fkBlue">NORMAL</span>';
+
+          return `
+            <tr class="${item.riskLevel === 'HIGH' ? 'bg-rose-50/40 hover:bg-rose-50' : 'hover:bg-slate-50'}">
+              <td class="py-2.5 px-3 align-top">${riskBadge}</td>
+              <td class="py-2.5 px-3 align-top max-w-[230px]">
+                <p class="font-bold text-slate-900">${escapeHtml(r.customerName)}</p>
+                <p class="text-[10px] text-slate-500 leading-snug mt-0.5">${escapeHtml(r.customerAddress || 'Address not available')}</p>
+                ${r.pincode ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono font-semibold text-slate-700">PIN: ${escapeHtml(r.pincode)}</span>` : ''}
+              </td>
+              <td class="py-2.5 px-3 align-top font-mono">
+                <p class="font-bold text-slate-900">${escapeHtml(r.awb || `Page ${r.pageNumber}`)}</p>
+                ${r.orderId ? `<p class="text-[10px] text-slate-400">${escapeHtml(r.orderId)}</p>` : ''}
+              </td>
+              <td class="py-2.5 px-3 align-top">
+                <p>${catBadge}</p>
+                <p class="font-mono text-[10px] text-slate-600 break-all">${escapeHtml(r.sku)}</p>
+              </td>
+              <td class="py-2.5 px-3 align-top text-center font-extrabold ${r.qty >= state.fraudQtyThreshold ? 'text-rose-700' : 'text-slate-800'}">${r.qty}</td>
+              <td class="py-2.5 px-3 align-top text-right tabular-nums">
+                <p class="font-extrabold text-slate-900">${formatINR(r.totalAmount || 0)}</p>
+                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${r.paymentType === 'COD' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${escapeHtml(r.paymentType)}</span>
+              </td>
+              <td class="py-2.5 px-3 align-top">
+                <div class="flex flex-wrap gap-1">
+                  ${item.reasons.map(rs => `<span class="inline-flex px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-semibold">${escapeHtml(rs)}</span>`).join('')}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportFraudCsv() {
+        const rows = state.fraudReport.flaggedOrders;
+        if (!rows.length) {
+          showToast('No suspicious or uneven orders to export.');
+          return;
+        }
+        const headers = ['Risk Level', 'Customer Name', 'Address', 'Pincode', 'AWB', 'Order ID', 'Type', 'SKU', 'Qty', 'Amount (INR)', 'Payment Mode', 'Detection Reasons'];
+        const csvEscape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.map(csvEscape).join(',')];
+        for (const item of rows) {
+          const r = item.record;
+          lines.push([
+            item.riskLevel,
+            r.customerName,
+            r.customerAddress,
+            r.pincode,
+            r.awb,
+            r.orderId,
+            r.category.toUpperCase(),
+            r.sku,
+            r.qty,
+            r.totalAmount || 0,
+            r.paymentType,
+            item.reasons.join(' | '),
+          ].map(csvEscape).join(','));
+        }
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Flipkart_Fake_Order_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function openFraudModal() {
+        renderFraudModal();
+        fraudModal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      openFraudBtn.addEventListener('click', openFraudModal);
+      viewFraudReportBtn.addEventListener('click', openFraudModal);
+      openFraudFromCardBtn.addEventListener('click', openFraudModal);
+      closeFraudBtn.addEventListener('click', () => fraudModal.classList.add('hidden'));
+      exportFraudCsvBtn.addEventListener('click', exportFraudCsv);
+
+      fraudTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fraudActiveTab = btn.getAttribute('data-fraud-tab');
+          renderFraudModal();
+        });
+      });
+
+      fraudSearchInput.addEventListener('input', () => {
+        state.fraudSearchQuery = fraudSearchInput.value || '';
+        renderFraudModal();
+      });
+
+      fraudQtyThreshold.addEventListener('change', () => {
+        state.fraudQtyThreshold = Number(fraudQtyThreshold.value) || 3;
+        analyzeFakeAndUnevenOrders();
+        renderFraudModal();
+        renderAll();
+      });
+
+      fraudCodThreshold.addEventListener('change', () => {
+        state.fraudCodThreshold = Number(fraudCodThreshold.value) || 1500;
+        analyzeFakeAndUnevenOrders();
+        renderFraudModal();
+        renderAll();
+      });
+
+      fraudChkSameNamePin.addEventListener('change', () => {
+        state.fraudCheckSameNamePin = fraudChkSameNamePin.checked;
+        analyzeFakeAndUnevenOrders();
+        renderFraudModal();
+        renderAll();
+      });
+
       function getSortedPages(pagesList) {
         const copy = pagesList.slice();
         if (state.sortOrder === 'sku_asc') {
@@ -796,7 +1638,6 @@
           return fullCanvas.toDataURL('image/png');
         }
 
-        // Convert PDF bottom-left crop box to Canvas top-left coordinates
         const sx = Math.round(crop.x * scale);
         const sy = Math.round((baseViewport.height - (crop.y + crop.h)) * scale);
         const sw = Math.max(10, Math.round(crop.w * scale));
@@ -846,11 +1687,13 @@
         for (let i = 1; i <= numPages; i++) {
           setProgress(true, `Cropping & scanning ${fileName} (page ${i}/${numPages})...`, (i / numPages) * 100);
           const page = await pdfDoc.getPage(i);
+          const viewport = page.getViewport({ scale: 1.0 });
           const textContent = await page.getTextContent();
           const pageText = textContent.items.map((item) => item.str).join(' ');
           const { category, matchedKeyword } = classifyText(pageText);
           const sku = extractSku(pageText);
           const awb = extractAwb(pageText);
+          const fraudMeta = extractFlipkartFraudMeta(textContent, viewport, pageText);
           const pageKey = `p_${fileId}_${i}`;
           let thumbDataUrl = null;
           try {
@@ -871,6 +1714,15 @@
             category,
             matchedKeyword,
             thumbDataUrl,
+            customerName: fraudMeta.customerName,
+            customerAddress: fraudMeta.customerAddress,
+            pincode: fraudMeta.pincode,
+            normName: fraudMeta.normName,
+            normAddress: fraudMeta.normAddress,
+            orderId: fraudMeta.orderId,
+            paymentType: fraudMeta.paymentType,
+            qty: fraudMeta.qty,
+            totalAmount: fraudMeta.totalAmount,
           });
         }
         setProgress(false, '', 0);
@@ -893,12 +1745,16 @@
             showToast(`Could not read ${file.name}.`);
           }
         }
+        analyzeFakeAndUnevenOrders();
         renderAll();
         renderLiveScannerUI();
+        const riskCnt = state.fraudReport.flaggedOrders.length;
         showToast(
-          state.cropMode === 'thermal'
-            ? `Cropped & sorted ${pdfFiles.length} PDF file(s) to 4x6 Thermal.`
-            : `Loaded ${pdfFiles.length} PDF file(s).`
+          riskCnt > 0
+            ? `Loaded ${pdfFiles.length} PDF(s) • ${riskCnt} fake/risky order(s) flagged!`
+            : (state.cropMode === 'thermal'
+                ? `Cropped & sorted ${pdfFiles.length} PDF file(s) to 4x6 Thermal.`
+                : `Loaded ${pdfFiles.length} PDF file(s).`)
         );
       }
 
@@ -913,6 +1769,7 @@
           p.category = res.category;
           p.matchedKeyword = res.matchedKeyword;
         }
+        analyzeFakeAndUnevenOrders();
         renderAll();
         renderLiveScannerUI();
         showToast('Re-sorted all labels with updated rules.');
@@ -950,6 +1807,8 @@
           state.filter = 'all';
         }
 
+        updateFraudBadgesAndBanner();
+
         downloadNormalBtn.disabled = normalPages.length === 0;
         printNormalBtn.disabled = normalPages.length === 0;
         downloadLargeBtn.disabled = largePages.length === 0;
@@ -961,13 +1820,15 @@
           btn.classList.toggle('bg-white', active);
           btn.classList.toggle('text-slate-900', active);
           btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('text-slate-600', !active && btn.dataset.filter !== 'risky');
         });
 
         const sortedAll = getSortedPages(state.pages);
-        const filtered = sortedAll.filter((p) =>
-          state.filter === 'all' ? true : p.category === state.filter
-        );
+        const filtered = sortedAll.filter((p) => {
+          if (state.filter === 'all') return true;
+          if (state.filter === 'risky') return state.fraudReport.flaggedByScanId.has(p.scanId);
+          return p.category === state.filter;
+        });
         labelsGrid.innerHTML = '';
 
         if (!filtered.length && hasPages) {
@@ -980,11 +1841,15 @@
             const isLarge = p.category === 'large';
             const isUnmatched = p.category === 'unmatched';
             const isScanned = state.scannedAwbs.has(p.scanId);
-            const cardBorder = isLarge
-              ? 'border-amber-200 bg-amber-50/30'
-              : isUnmatched
-              ? 'border-slate-300 bg-slate-50'
-              : 'border-blue-200 bg-blue-50/30';
+            const fraudEntry = state.fraudReport.flaggedByScanId.get(p.scanId);
+
+            const cardBorder = fraudEntry
+              ? 'border-rose-300 bg-rose-50/40 ring-1 ring-rose-200'
+              : (isLarge
+                  ? 'border-amber-200 bg-amber-50/30'
+                  : isUnmatched
+                  ? 'border-slate-300 bg-slate-50'
+                  : 'border-blue-200 bg-blue-50/30');
 
             const card = document.createElement('div');
             card.className = `rounded-xl border ${cardBorder} p-3 flex flex-col justify-between gap-2.5`;
@@ -1018,6 +1883,16 @@
             topRow.appendChild(meta);
             topRow.appendChild(toggleBtn);
             card.appendChild(topRow);
+
+            if (fraudEntry) {
+              const riskPill = document.createElement('button');
+              riskPill.type = 'button';
+              riskPill.className = 'w-full text-left px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold truncate cursor-pointer';
+              riskPill.title = fraudEntry.reasons.join(' | ');
+              riskPill.textContent = `🚨 ${fraudEntry.riskLevel} RISK: ${fraudEntry.reasons[0]}`;
+              riskPill.addEventListener('click', openFraudModal);
+              card.appendChild(riskPill);
+            }
 
             const skuBar = document.createElement('div');
             skuBar.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700 truncate';
@@ -1124,10 +1999,11 @@
           const isChecked = state.scannedAwbs.has(r.scanId);
           const isJustScanned = state.lastScannedId === r.scanId;
           const isLarge = r.category === 'large';
+          const fraudEntry = state.fraudReport.flaggedByScanId.get(r.scanId);
 
           const rowBg = isJustScanned
             ? 'bg-emerald-100/90 ring-1 ring-inset ring-emerald-400'
-            : (isChecked ? 'bg-emerald-50/60' : 'hover:bg-slate-50');
+            : (fraudEntry ? 'bg-rose-50/70 hover:bg-rose-50' : (isChecked ? 'bg-emerald-50/60' : 'hover:bg-slate-50'));
 
           const typeBadge = isLarge
             ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Large</span>'
@@ -1140,6 +2016,7 @@
               </td>
               <td class="py-2 px-3 font-mono text-[11px] font-bold ${isChecked ? 'text-emerald-900' : 'text-slate-900'}">
                 ${escapeHtml(r.awb || `Page ${r.pageNumber} (No AWB)`)}
+                ${fraudEntry ? `<span class="ml-1 inline-flex px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-sans font-extrabold">RISK</span>` : ''}
               </td>
               <td class="py-2 px-3">${typeBadge}</td>
               <td class="py-2 px-3 font-mono text-[11px] text-slate-700 break-all">${escapeHtml(r.sku)}</td>
@@ -1171,9 +2048,7 @@
 
         if (state.lastScannedId) {
           const targetRow = document.getElementById(`fk-scan-row-${state.lastScannedId}`);
-          if (targetRow) {
-            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
+          if (targetRow) targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }
 
@@ -1181,11 +2056,9 @@
         tab.addEventListener('click', () => {
           state.scanStatusFilter = tab.getAttribute('data-scan-status');
           document.querySelectorAll('.scan-status-tab').forEach(t => {
-            if (t === tab) {
-              t.className = 'scan-status-tab px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer';
-            } else {
-              t.className = 'scan-status-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
-            }
+            t.className = t === tab
+              ? 'scan-status-tab px-2.5 py-1 rounded-md bg-white text-fkBlue shadow-xs cursor-pointer'
+              : 'scan-status-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
           });
           renderLiveScannerUI();
         });
@@ -1228,6 +2101,7 @@
 
         const scanId = found.scanId;
         const typeLabel = found.category === 'large' ? 'LARGE' : 'NORMAL';
+        const fraudEntry = state.fraudReport.flaggedByScanId.get(scanId);
 
         if (state.scannedAwbs.has(scanId)) {
           state.lastScannedId = scanId;
@@ -1244,10 +2118,13 @@
         renderLiveScannerUI();
         renderAll();
 
-        scannerResultBox.className = 'rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3.5 flex flex-col justify-center text-center space-y-1';
+        scannerResultBox.className = fraudEntry
+          ? 'rounded-xl border-2 border-rose-500 bg-rose-50 p-3.5 flex flex-col justify-center text-center space-y-1'
+          : 'rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3.5 flex flex-col justify-center text-center space-y-1';
         scannerResultBox.innerHTML = `
-          <p class="text-sm font-extrabold text-emerald-800">✅ TICKED &amp; VERIFIED: ${typeLabel} PACKET</p>
-          <p class="text-xs font-semibold text-emerald-900">AWB: <span class="font-mono">${escapeHtml(found.awb || query)}</span> &bull; SKU: <span class="font-mono">${escapeHtml(found.sku)}</span></p>`;
+          <p class="text-sm font-extrabold ${fraudEntry ? 'text-rose-800' : 'text-emerald-800'}">✅ TICKED: ${typeLabel} PACKET</p>
+          <p class="text-xs font-semibold ${fraudEntry ? 'text-rose-900' : 'text-emerald-900'}">AWB: <span class="font-mono">${escapeHtml(found.awb || query)}</span> &bull; SKU: <span class="font-mono">${escapeHtml(found.sku)}</span></p>
+          ${fraudEntry ? `<p class="text-[11px] font-extrabold text-white bg-rose-600 rounded-md py-0.5 px-2 inline-block mx-auto">🚨 FAKE/RISK: ${escapeHtml(fraudEntry.reasons.join(', '))}</p>` : ''}`;
       });
 
       // Build Cropped & Sorted Category PDF (4x6 Thermal or Original)
@@ -1272,7 +2149,6 @@
             const crop = getCropBoxForPage(width, height);
 
             if (crop.isCropped) {
-              // Standard 4x6 inch Thermal Page (288 x 432 points)
               const THERMAL_W = 288;
               const THERMAL_H = 432;
               const embedded = await outDoc.embedPage(srcPage, {
@@ -1390,43 +2266,44 @@
           showToast('PDF library still loading...');
           return;
         }
-        // Generates a Raw A4 Flipkart PDF (595 x 842 pts) so you can see the Auto-Cropper in action!
         const doc = await window.PDFLib.PDFDocument.create();
         const fontBold = await doc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
         const fontReg = await doc.embedFont(window.PDFLib.StandardFonts.Helvetica);
 
         const samples = [
-          { courier: 'EKART', awb: 'FMPC1002938471', sku: 'tshirt-black-m | Cotton T-Shirt', qty: '1', note: 'STD SURFACE' },
-          { courier: 'EKART LARGE', awb: 'FMPL9981200451', sku: 'chair-office-01 | Ergonomic Chair', qty: '1', note: 'LARGE SHIPMENT' },
-          { courier: 'EKART', awb: 'FMPC1002938472', sku: 'ironkadhai +iron frypan | Dozy Cookware', qty: '1', note: 'PREPAID' },
-          { courier: 'EKART LARGE', awb: 'FMPL9981200452', sku: 'table-study-oak | Study Desk', qty: '1', note: 'HEAVY / BULKY' },
+          { courier: 'EKART', awb: 'FMPC1002938471', sku: 'tshirt-black-m | Cotton T-Shirt', qty: '1', note: 'STD SURFACE • COD', name: 'Rahul Sharma', addr: 'House 42, Sector 14, Rohini, New Delhi 110085', amt: 'Rs. 499' },
+          { courier: 'EKART LARGE', awb: 'FMPL9981200451', sku: 'chair-office-01 | Ergonomic Chair', qty: '4', note: 'LARGE SHIPMENT • COD', name: 'Rahul Sharma', addr: 'House 42, Sector 14, Rohini, New Delhi 110085', amt: 'Rs. 2499' },
+          { courier: 'EKART', awb: 'FMPC1002938472', sku: 'ironkadhai +iron frypan | Dozy Cookware', qty: '1', note: 'PREPAID', name: 'Amit Verma', addr: 'Flat 12B, MG Road, Indiranagar, Bengaluru 560038', amt: 'Rs. 899' },
+          { courier: 'EKART LARGE', awb: 'FMPL9981200452', sku: 'table-study-oak | Study Desk', qty: '1', note: 'HEAVY / BULKY • COD', name: 'Priya Singh', addr: 'Test fake address 110001', amt: 'Rs. 1899' },
         ];
 
         for (const s of samples) {
           const page = doc.addPage([595, 842]);
-          // Centered label box matching raw Flipkart A4 layout
           page.drawRectangle({ x: 112, y: 440, width: 371, height: 382, borderWidth: 1.5, borderColor: window.PDFLib.rgb(0.1, 0.1, 0.1) });
           page.drawText('Flipkart', { x: 126, y: 798, size: 16, font: fontBold });
           page.drawText(s.courier, { x: 126, y: 774, size: 11, font: fontBold });
           page.drawText(`AWB: ${s.awb}`, { x: 126, y: 748, size: 10, font: fontReg });
           page.drawText(`Type: ${s.note}`, { x: 126, y: 724, size: 11, font: fontBold });
-          page.drawLine({ start: { x: 112, y: 702 }, end: { x: 483, y: 702 }, thickness: 1 });
-          page.drawText('SKU ID', { x: 126, y: 682, size: 9, font: fontBold });
-          page.drawText('QTY', { x: 445, y: 682, size: 9, font: fontBold });
-          page.drawText(`1 ${s.sku}`, { x: 126, y: 662, size: 8.5, font: fontReg });
-          page.drawText(s.qty, { x: 450, y: 662, size: 9, font: fontReg });
+          page.drawText('Shipping/Customer address:', { x: 126, y: 696, size: 8.5, font: fontBold });
+          page.drawText(s.name, { x: 126, y: 682, size: 9, font: fontBold });
+          page.drawText(s.addr, { x: 126, y: 668, size: 8.5, font: fontReg });
+          page.drawLine({ start: { x: 112, y: 652 }, end: { x: 483, y: 652 }, thickness: 1 });
+          page.drawText('SKU ID', { x: 126, y: 632, size: 9, font: fontBold });
+          page.drawText(`QTY ${s.qty}`, { x: 420, y: 632, size: 9, font: fontBold });
+          page.drawText(`1 ${s.sku}`, { x: 126, y: 612, size: 8.5, font: fontReg });
+          page.drawText(`TOTAL PRICE: ${s.amt}`, { x: 126, y: 585, size: 9, font: fontBold });
           page.drawText('Not for resale.', { x: 126, y: 456, size: 9, font: fontBold });
 
-          // Bottom Tax Invoice portion (trimmed away automatically by Auto-Cropper)
           page.drawLine({ start: { x: 40, y: 415 }, end: { x: 555, y: 415 }, thickness: 1, dashArray: [4, 4] });
           page.drawText('TAX INVOICE (Trimmed automatically in 4x6 Auto-Crop mode)', { x: 135, y: 385, size: 10, font: fontReg, color: window.PDFLib.rgb(0.5, 0.5, 0.5) });
         }
 
         const bytes = await doc.save();
         await processPdfBytes('Sample_Raw_Flipkart_A4_Labels.pdf', bytes);
+        analyzeFakeAndUnevenOrders();
         renderAll();
         renderLiveScannerUI();
-        showToast('Sample raw A4 batch loaded & auto-cropped to 4x6 (2 Normal, 2 Large).');
+        showToast('Sample loaded: 2 Normal, 2 Large & Fake/Risk orders detected!');
       }
 
       // Cropper Event Listeners
@@ -1499,11 +2376,7 @@
         saveRules();
         renderAll();
         renderLiveScannerUI();
-        showToast(
-          state.sortOrder === 'original'
-            ? 'Using original PDF order.'
-            : 'Sorted labels by SKU.'
-        );
+        showToast(state.sortOrder === 'original' ? 'Using original PDF order.' : 'Sorted labels by SKU.');
       });
 
       document.querySelectorAll('.filter-tab').forEach((btn) => {
@@ -1532,6 +2405,16 @@
         state.scanCategoryFilter = 'ALL';
         state.scanStatusFilter = 'ALL';
         state.lastScannedId = '';
+        state.fraudReport = {
+          flaggedOrders: [],
+          flaggedByScanId: new Map(),
+          sameNameAddrGroups: [],
+          sameAddrDiffNameGroups: [],
+          sameNamePinGroups: [],
+          avgAmount: 0,
+          medianAmount: 0,
+          codRiskValue: 0,
+        };
         printArea.innerHTML = '';
         renderAll();
         renderLiveScannerUI();
